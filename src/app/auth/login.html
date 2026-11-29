@@ -1,0 +1,100 @@
+<main class="login-layout">
+  <aside class="login-hero" aria-label="FuelStation360">
+    <img
+      class="login-photo"
+      src="station-blue-hour-960.webp"
+      srcset="
+        station-blue-hour-480.webp   480w,
+        station-blue-hour-960.webp   960w,
+        station-blue-hour-1440.webp 1440w
+      "
+      sizes="(max-width: 46rem) 100vw, 65vw"
+      width="960"
+      height="640"
+      alt=""
+      fetchpriority="high"
+    />
+    <div class="login-brand">
+      <img src="fuel-pump.svg" alt="" width="56" height="56" />
+      <div>
+        <strong>FuelStation<span>360</span></strong>
+        <p>Smart management for your petrol pump</p>
+      </div>
+    </div>
+  </aside>
+
+  <section class="login-panel" aria-labelledby="login-heading">
+    <div class="login-content">
+      <header>
+        <img class="login-mark" src="fuel-pump.svg" alt="" width="58" height="58" />
+        <p class="login-wordmark">FuelStation<span>360</span></p>
+        <h1 id="login-heading">Welcome Back!</h1>
+        <p>Sign in to continue</p>
+      </header>
+      @if (sessionNotice()) {
+        <p class="login-notice" role="status">{{ sessionNotice() }}</p>
+      }
+      @if (sessionError()) {
+        <p class="login-error" role="alert">{{ sessionError() }}</p>
+      }
+      <form class="login-form" (submit)="signIn($event, username.value, password)" method="post">
+        <fieldset>
+          <legend>Account type</legend>
+          <label>
+            <input
+              type="radio"
+              name="accountType"
+              [checked]="loginMode() === 'other'"
+              [disabled]="sessionBusy()"
+              (change)="loginMode.set('other')"
+            />
+            Dealer / Manager
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="accountType"
+              [checked]="loginMode() === 'admin'"
+              [disabled]="sessionBusy()"
+              (change)="loginMode.set('admin')"
+            />
+            Application Admin
+          </label>
+        </fieldset>
+        <label for="username">Login ID</label>
+        <input
+          id="username"
+          #username
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          placeholder="Enter your login ID"
+          required
+        />
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input
+            id="password"
+            #password
+            [type]="showPassword() ? 'text' : 'password'"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            required
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            aria-controls="password"
+            (click)="showPassword.set(!showPassword())"
+          >
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        <a class="forgot-link" routerLink="/forgot-password">Forgot password?</a>
+        <button class="login-submit" type="submit" [disabled]="sessionBusy()">
+          {{ sessionBusy() ? 'Please wait…' : 'Sign in' }}
+        </button>
+      </form>
+    </div>
+  </section>
+</main>

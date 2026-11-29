@@ -1,0 +1,58 @@
+<h2 id="dashboard-work-heading">Create dealer account</h2>
+<form #dealerForm (submit)="createDealer($event, dealerForm)" method="post">
+  <label for="dealer-user">Dealer username</label>
+  <input
+    id="dealer-user"
+    name="username"
+    placeholder="cc230407"
+    minlength="3"
+    maxlength="100"
+    required
+  />
+  <label for="dealer-code">OMC dealer code</label>
+  <input id="dealer-code" name="dealerCode" placeholder="230407" maxlength="50" required />
+  <label for="dealer-name">Registered dealership name</label>
+  <input
+    id="dealer-name"
+    name="dealerName"
+    placeholder="Maneesha Petroleum"
+    maxlength="150"
+    required
+  />
+  <label for="registered-email">Registered recovery email</label>
+  <input
+    id="registered-email"
+    name="email"
+    type="email"
+    autocomplete="email"
+    maxlength="150"
+    required
+  />
+  <label for="dealer-password">Temporary FuelStation360 password</label>
+  <input
+    id="dealer-password"
+    name="temporaryPassword"
+    type="password"
+    minlength="8"
+    maxlength="72"
+    autocomplete="new-password"
+    required
+  />
+  <label for="dealer-password-confirmation">Confirm temporary password</label>
+  <input
+    id="dealer-password-confirmation"
+    name="confirmTemporaryPassword"
+    type="password"
+    minlength="8"
+    maxlength="72"
+    autocomplete="new-password"
+    required
+  />
+  <button type="submit" [disabled]="busy()">Create dealer account</button>
+</form>
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+}
