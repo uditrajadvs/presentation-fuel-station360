@@ -1,0 +1,35 @@
+main {
+  width: min(100% - 2rem, 40rem);
+  margin: clamp(2rem, 9vw, 6rem) auto;
+}
+
+h1 {
+  font-size: clamp(2rem, 7vw, 3.5rem);
+  letter-spacing: -0.04em;
+}
+
+section {
+  padding: 1.5rem;
+  background: white;
+  border: 1px solid #ccd9d5;
+  border-radius: 0.75rem;
+}
+
+h2 {
+  margin-top: 0;
+}
+
+button {
+  padding: 0.65rem 1rem;
+  color: white;
+  background: #175948;
+  border: 0;
+  border-radius: 0.375rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
