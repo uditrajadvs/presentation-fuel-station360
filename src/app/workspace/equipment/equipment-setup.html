@@ -1,0 +1,228 @@
+<nav class="workspace-breadcrumb" aria-label="Breadcrumb">
+  <span>Business Setup</span><span aria-hidden="true">&rsaquo;</span>
+  <span aria-current="page">{{ tankPage ? 'Tank & Nozzle Configuration' : 'Dispensers & Nozzles' }}</span>
+</nav>
+
+<header class="page-heading">
+  <h1>{{ tankPage ? 'Tank & Nozzle Configuration' : 'Dispensers & Nozzles' }}</h1>
+  <p>Manage storage tanks, dispensers and nozzle connections.</p>
+</header>
+
+@if (feedback()) { <p class="feedback" role="status">{{ feedback() }}</p> }
+
+@if (businessId() === null) {
+  <p>Choose a pump on the <a routerLink="/workspace">dashboard</a>.</p>
+} @else if (configuration.error()) {
+  <p class="form-error" role="alert">Could not load equipment for this pump.</p>
+  <button type="button" class="secondary-action" (click)="configuration.reload()">Retry</button>
+} @else if (configuration.hasValue()) {
+  @let config = configuration.value();
+  @let edit = editor();
+  @let busy = edit !== null || configuration.isLoading();
+
+  @if (tankPage) {
+    <section class="dashboard-section" aria-labelledby="tank-heading">
+      <header class="section-heading">
+        <span class="section-icon tank-icon" aria-hidden="true"></span>
+        <div><h2 id="tank-heading">Tank Overview</h2><p>Storage tanks and their connected nozzles.</p></div>
+        <button type="button" class="workspace-primary-action" [disabled]="busy"
+          (click)="open({ kind: 'tanks', record: null })">+ Add Tank</button>
+      </header>
+      <div class="section-layout" [class.with-editor]="edit?.kind === 'tanks'">
+        <div class="tank-cards">
+          @for (tank of config.tanks; track tank.id; let i = $index) {
+            @let nozzleCodes = nozzleCodesByTank().get(tank.id) ?? [];
+            <article class="tank-card" [attr.data-tank-color]="i % 4" [attr.aria-label]="tank.code">
+              <span class="tank-icon tank-illustration" aria-hidden="true"></span>
+              <div class="tank-data">
+                <strong class="tank-code">{{ tank.code }}</strong>
+                <h3>{{ productName(config, tank.productId) }}</h3>
+                <small class="capacity">{{ tank.capacityLitres | number:'1.0-3' }} L capacity</small>
+                @if (!tank.active) { <span class="status">Inactive tank</span> }
+              </div>
+              <div class="tank-nozzles">
+                <strong>{{ nozzleCodes.length }} {{ nozzleCodes.length === 1 ? 'Nozzle' : 'Nozzles' }}</strong>
+                <span>{{ nozzleCodes.join(', ') || 'None connected' }}</span>
+              </div>
+              <button type="button" class="tank-details" [disabled]="busy" [attr.aria-label]="'View details for tank ' + tank.code"
+                (click)="open({ kind: 'tanks', record: tank })">View Details <span aria-hidden="true">&rarr;</span></button>
+            </article>
+          } @empty {
+            <p class="empty-card">No tanks yet. Add a tank to set up your fuel storage.</p>
+          }
+        </div>
+        @if (edit?.kind === 'tanks') { <ng-container [ngTemplateOutlet]="editorPanel" /> }
+      </div>
+    </section>
+  }
+
+  <section class="dashboard-section" aria-labelledby="equipment-heading">
+    <header class="section-heading">
+      <svg class="section-icon" aria-hidden="true"><use href="workspace-icons.svg#operations" /></svg>
+      <div><h2 id="equipment-heading">Dispenser &amp; Nozzle Configuration</h2>
+        <p>Configure dispensers and map each nozzle to a tank.</p></div>
+    </header>
+    <div class="equipment-layout" [class.with-editor]="edit && edit.kind !== 'tanks'">
+      <div class="dispenser-column">
+        <section class="equipment-card" aria-labelledby="dispenser-heading">
+          <header class="card-heading">
+            <h3 id="dispenser-heading">Dispensers</h3>
+            <button type="button" class="workspace-primary-action" [disabled]="busy"
+              (click)="open({ kind: 'dispensers', record: null })">+ Add Dispenser</button>
+          </header>
+          <div class="table-scroll">
+            <table aria-labelledby="dispenser-heading">
+              <thead><tr><th scope="col">Dispenser #</th><th scope="col">Nozzles</th><th scope="col">Action</th></tr></thead>
+              <tbody>
+                @for (dispenser of config.dispensers; track dispenser.id) {
+                  <tr>
+                    <th scope="row">{{ dispenser.code }}</th><td>{{ dispenser.nozzleCount }}</td>
+                    <td><button type="button" class="row-action" [attr.aria-label]="'Edit dispenser ' + dispenser.code"
+                      [disabled]="busy" (click)="open({ kind: 'dispensers', record: dispenser })">
+                      <svg aria-hidden="true"><use href="workspace-icons.svg#edit" /></svg></button></td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="3">No dispensers configured. You can assign one to a nozzle later.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section class="equipment-card mapping-overview" aria-labelledby="overview-heading">
+          <header class="card-heading"><h3 id="overview-heading">Tank-to-Nozzle Mapping</h3></header>
+          <ul class="tank-connections">
+            @for (tank of config.tanks; track tank.id; let i = $index) {
+              <li [attr.data-tank-color]="i % 4">
+                <div class="mapping-tank">
+                  <span class="tank-icon" aria-hidden="true"></span>
+                  <strong>{{ tank.code }}</strong>
+                  <small>{{ productName(config, tank.productId) }}</small>
+                </div>
+                @if (nozzleCodesByTank().get(tank.id); as nozzleCodes) {
+                  <ul class="nozzle-branches" [attr.aria-label]="'Nozzles connected to ' + tank.code">
+                    @for (code of nozzleCodes; track code) {
+                      <li><span class="tank-tag">{{ code }}</span></li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="no-connections">No nozzles connected</p>
+                }
+              </li>
+            } @empty {
+              <li class="overview-empty">No tanks configured.</li>
+            }
+          </ul>
+        </section>
+      </div>
+
+      <section class="equipment-card nozzle-mapping" aria-labelledby="nozzle-heading">
+        <header class="card-heading">
+          <h3 id="nozzle-heading">Nozzle Configuration</h3>
+          <button type="button" class="workspace-primary-action"
+            [disabled]="!hasActiveTanks(config) || busy"
+            (click)="open({ kind: 'nozzles', record: null })">+ Add Nozzle</button>
+        </header>
+        @if (!hasActiveTanks(config)) {
+          <p class="card-note"><a routerLink="/workspace/tanks">Configure an active tank</a> before adding a nozzle.</p>
+        }
+        <div class="table-scroll">
+          <table aria-labelledby="nozzle-heading">
+            <thead><tr><th scope="col">Nozzle ID</th><th scope="col">Dispenser ID</th><th scope="col">Fuel Type</th>
+              <th scope="col">Connected Tank</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+            <tbody>
+              @for (nozzle of config.nozzles; track nozzle.id) {
+                @let activeSource = tankIsActive(config, nozzle.tankId);
+                <tr>
+                  <th scope="row">{{ nozzle.code }}</th><td>{{ dispenserCode(config, nozzle.dispenserId) }}</td>
+                  <td>{{ productName(config, nozzle.productId) }}</td>
+                  <td><span class="tank-tag" [attr.data-tank-color]="tankColors().get(nozzle.tankId)">
+                    <span class="tank-icon" aria-hidden="true"></span>{{ tankLabel(config, nozzle.tankId) }}
+                  </span></td>
+                  <td><span class="status" [class.active]="activeSource">
+                    {{ activeSource ? 'Active' : 'Tank inactive' }}
+                  </span></td>
+                  <td><button type="button" class="row-action" [attr.aria-label]="'Edit nozzle ' + nozzle.code"
+                    [disabled]="busy" (click)="open({ kind: 'nozzles', record: nozzle })">
+                    <svg aria-hidden="true"><use href="workspace-icons.svg#edit" /></svg></button></td>
+                </tr>
+              } @empty {
+                <tr><td colspan="6">No nozzle assignments yet.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+      @if (edit && edit.kind !== 'tanks') { <ng-container [ngTemplateOutlet]="editorPanel" /> }
+    </div>
+  </section>
+
+  <ng-template #editorPanel>
+    @if (edit) {
+      @let label = equipmentLabel(edit.kind);
+      <section class="equipment-card editor" aria-labelledby="editor-heading">
+        <header class="card-heading">
+          <h3 id="editor-heading">{{ edit.record ? 'Edit' : 'Add' }} {{ label }}</h3>
+          <button type="button" class="row-action close-editor" aria-label="Close editor"
+            [disabled]="saving()" (click)="editor.set(null)">&times;</button>
+        </header>
+        <form #equipmentForm (submit)="save($event, equipmentForm, edit)">
+          <fieldset [disabled]="saving()">
+            <label for="equipment-code">{{ label }} ID</label>
+            <input id="equipment-code" name="code" [value]="edit.record?.code ?? ''"
+              [placeholder]="edit.kind === 'tanks' ? 'e.g. T-1' : edit.kind === 'dispensers' ? 'e.g. D-1' : 'e.g. N-1'"
+              maxlength="50" required />
+            @if (edit.kind === 'nozzles') {
+              <label for="equipment-dispenser">Dispenser <span class="optional">(optional)</span></label>
+              <select id="equipment-dispenser" name="dispenserId">
+                <option value="">Unassigned</option>
+                @for (dispenser of config.dispensers; track dispenser.id) {
+                  <option [value]="dispenser.id" [selected]="dispenser.id === edit.record?.dispenserId">{{ dispenser.code }}</option>
+                }
+              </select>
+            }
+            @if (edit.kind === 'tanks' || edit.kind === 'nozzles') {
+              <label for="equipment-product">Fuel Type</label>
+              <select #fuel id="equipment-product" name="productId" required
+                (change)="edit.kind === 'nozzles' && selectFuel(fuel.value)">
+                <option value="">Select a fuel type</option>
+                @for (product of config.products; track product.id) {
+                  <option [value]="product.id" [selected]="product.id === edit.record?.productId">{{ product.name }}</option>
+                }
+              </select>
+            }
+            @if (edit.kind === 'tanks') {
+              <label for="equipment-capacity">Tank Capacity (Litres)</label>
+              <input id="equipment-capacity" name="capacityLitres" type="number" min="0.001" max="999999999.999"
+                step="0.001" [value]="edit.record?.capacityLitres ?? ''" required />
+              <label class="active-label">
+                <input name="active" type="checkbox" [checked]="edit.record?.active ?? true" /> Active
+              </label>
+            }
+            @if (edit.kind === 'nozzles') {
+              <label for="equipment-tank">Connected Tank</label>
+              <select #tankInput id="equipment-tank" name="tankId" required
+                (change)="selectedTankId.set(+tankInput.value)" aria-describedby="tank-help">
+                <option value="" [selected]="selectedTankId() === 0">Select the source tank</option>
+                @for (tank of matchingTanks(); track tank.id) {
+                  <option [value]="tank.id" [selected]="tank.id === selectedTankId()">
+                    {{ tank.code }} – {{ productName(config, tank.productId) }}{{ tank.active ? '' : ' (inactive, current source)' }}
+                  </option>
+                }
+              </select>
+              <small id="tank-help">Only active tanks with the selected fuel can be assigned as a new source.</small>
+            }
+          </fieldset>
+          @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+          <footer>
+            <button type="button" class="secondary-action" [disabled]="saving()" (click)="editor.set(null)">Cancel</button>
+            <button type="submit" class="workspace-primary-action" [disabled]="saving()">
+              {{ saving() ? 'Saving…' : 'Save ' + label }}
+            </button>
+          </footer>
+        </form>
+      </section>
+    }
+  </ng-template>
+} @else {
+  <p role="status">Loading equipment&hellip;</p>
+}

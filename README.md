@@ -12,10 +12,18 @@ Sign-in and password recovery live in `src/app/auth`. The workspace shell handle
 
 The login photo is shipped as 480, 960, and 1440 pixel WebP variants. The browser selects a size using `srcset`. For deployment, serve the built frontend and its static WebP and SVG files through the same frontend CDN origin. Forward `/api/` to Spring Boot.
 
-## Next development
+## Employee management
 
 Under Employees, pump owners can choose **Add Employee** to set the employee's name, contact number, role, sign-in details and active status. Saving returns to the updated roster.
 
 The roster's **Actions** column lets owners edit staff details, role and active status. Usernames and passwords are managed separately from staff profile edits.
 
-Next is OMC, bank and fuel equipment setup, followed by opening balance entry and approval. A saved pump profile is configured and requires opening balance approval before operational activation.
+## Tank and nozzle configuration
+
+Open **Business Setup → Tanks** (`/workspace/tanks`) for the combined dashboard. Tank cards show capacity, connected nozzle counts and nozzle IDs. **Dispensers & Nozzles** (`/workspace/dispensers-nozzles`) opens the focused equipment view with dispenser counts, the nozzle table and the tank-to-nozzle mapping.
+
+Add or edit equipment in the same page. A nozzle can be saved with its dispenser unassigned. The source dropdown filters active tanks by fuel type and clears the selection when fuel changes. The nozzle status reflects whether its source tank is active. The compact layout keeps the nozzle table near the top on narrow screens.
+
+## Next development
+
+OMC and bank setup, then opening balance entry and approval, are the remaining setup milestones. A saved pump profile is configured and requires opening balance approval before operational activation.
