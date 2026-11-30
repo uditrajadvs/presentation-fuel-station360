@@ -1,0 +1,79 @@
+:host {
+  display: block;
+  grid-column: 1 / -1;
+  min-width: 0;
+  --employee-border: #dce7f5;
+}
+
+.workspace-breadcrumb a { color: inherit; }
+
+.employee-create {
+  background: #fff;
+  border: 1px solid var(--employee-border);
+  border-radius: 0.65rem;
+}
+
+header { border-bottom: 1px solid var(--employee-border); padding: 0.8rem 1.25rem; }
+h1 { font-size: 1.35rem; margin: 0; }
+h2 { font-size: 1rem; }
+.employee-create > p { margin-inline: 1.25rem; }
+
+form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.employee-details {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--employee-border);
+  border-radius: 0.5rem;
+}
+
+.employee-details h2 { margin: 0.8rem 0 0.3rem; }
+.employee-username { margin: 0.4rem 0 0; font-size: 0.85rem; color: #415979; }
+.employee-username strong { display: block; color: #102746; }
+.employee-details label { font-size: 0.9rem; font-weight: 600; }
+.employee-details label span, .form-error { color: #a4222c; }
+
+.employee-details input,
+.employee-details select {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 0.45rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #ccdaec;
+  border-radius: 0.4rem;
+  background: #fbfdff;
+  font: inherit;
+  color: inherit;
+}
+
+.role-description { border-radius: 0.5rem; padding: 0.9rem 1rem; background: #e8f1fd; }
+.role-description h2 { margin: 0 0 0.75rem; }
+.role-description h3 { margin: 0 0 0.25rem; font-size: 0.95rem; }
+.role-description p { margin: 0; font-size: 0.9rem; }
+.employee-active { display: flex; align-items: center; gap: 0.5rem; padding: 0.9rem 0.25rem; font-weight: 600; }
+.employee-active input { accent-color: #075ac7; }
+.form-error, footer { grid-column: 1 / -1; }
+.form-error { margin: 0; }
+footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; }
+.cancel-action {
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--employee-border);
+  border-radius: 0.4rem;
+  color: #084da5;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+@media (max-width: 42rem) {
+  form { grid-template-columns: minmax(0, 1fr); }
+}

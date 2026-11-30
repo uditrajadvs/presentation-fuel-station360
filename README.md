@@ -6,7 +6,7 @@ Start the Spring Boot backend separately on port 8080. The Angular development p
 
 Run `npm run build` to produce the frontend bundle.
 
-The dealer workspace dashboard shows pump setup status and provides access to the pump profile. The dashboard also offers password changes. Application admins use their workspace to create dealer accounts. Operations, Sales & Collections, Expenses, Inventory, Reports, Employees and Settings are lazy-loaded placeholders. Navigation labels and paths live in `src/app/workspace/workspace-pages.ts`.
+The dealer workspace dashboard shows pump setup status and provides access to the pump profile. The dashboard also offers password changes. Application admins use their workspace to create dealer accounts. The Employees page shows the selected pump's read-only roster to its owner. Operations, Sales & Collections, Expenses, Inventory, Reports and Settings are lazy-loaded placeholders. Navigation labels and paths live in `src/app/workspace/workspace-pages.ts`.
 
 Sign-in and password recovery live in `src/app/auth`. The workspace shell handles session restoration and navigation. Dealer creation, pump profiles, and account settings each own their form and submit logic under `src/app/workspace`. The shared API client attaches a fresh CSRF token to write requests.
 
@@ -14,4 +14,8 @@ The login photo is shipped as 480, 960, and 1440 pixel WebP variants. The browse
 
 ## Next development
 
-Replace the Employees placeholder with a business-scoped roster and account management screens once the employee API and role permissions are defined. Follow with OMC, bank and fuel equipment setup, then opening balance entry and approval. A saved pump profile is configured and requires opening balance approval before operational activation.
+Under Employees, pump owners can choose **Add Employee** to set the employee's name, contact number, role, sign-in details and active status. Saving returns to the updated roster.
+
+The roster's **Actions** column lets owners edit staff details, role and active status. Usernames and passwords are managed separately from staff profile edits.
+
+Next is OMC, bank and fuel equipment setup, followed by opening balance entry and approval. A saved pump profile is configured and requires opening balance approval before operational activation.

@@ -6,42 +6,7 @@ import { AuthApi } from './auth-api';
 @Component({
   imports: [RouterLink],
   styleUrl: '../app.css',
-  template: `
-    <main>
-      <h1>FuelStation360</h1>
-      <section aria-labelledby="recovery-heading">
-        <h2 id="recovery-heading">{{ isReset ? 'Reset password' : 'Forgot password?' }}</h2>
-        @if (notice()) {
-          <p role="status">{{ notice() }}</p>
-        } @else if (isReset && !token) {
-          <p role="alert">This reset link is incomplete.</p>
-          <p><a routerLink="/forgot-password">Request a new link</a></p>
-        } @else {
-          <form #recoveryForm (submit)="submit($event, recoveryForm)" method="post">
-            @if (isReset) {
-              <label for="reset-password">New password</label>
-              <input id="reset-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" required />
-              <label for="reset-confirmation">Confirm new password</label>
-              <input id="reset-confirmation" name="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" required />
-            } @else {
-              <label for="recovery-login">Login ID</label>
-              <input id="recovery-login" name="username" autocomplete="username" maxlength="100" required />
-              <label for="recovery-email">Registered email</label>
-              <input id="recovery-email" name="email" type="email" autocomplete="email" maxlength="150" required />
-            }
-            <button type="submit" [disabled]="busy()">{{ isReset ? 'Reset password' : 'Send reset link' }}</button>
-          </form>
-          @if (error()) {
-            <p role="alert">{{ error() }}</p>
-          }
-          @if (isReset) {
-            <p><a routerLink="/forgot-password">Request a new link</a></p>
-          }
-        }
-        <p><a routerLink="/login">Back to sign-in</a></p>
-      </section>
-    </main>
-  `,
+  templateUrl: './password-recovery.html',
 })
 export class PasswordRecovery {
   private readonly auth = inject(AuthApi);

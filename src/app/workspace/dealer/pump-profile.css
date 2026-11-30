@@ -1,0 +1,127 @@
+:host {
+  display: block;
+  grid-column: 1 / -1;
+  min-width: 0;
+  --profile-border: #e1eaf5;
+  --profile-muted: #415979;
+}
+
+.pump-profile-card {
+  padding: 0;
+  border-color: var(--profile-border);
+}
+
+.profile-heading,
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.profile-heading {
+  justify-content: space-between;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--profile-border);
+}
+
+.profile-heading h1 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+  letter-spacing: -0.02em;
+}
+
+.profile-edit {
+  padding: 0.45rem 1.1rem;
+  border-radius: 0.45rem;
+  background: #075ab6;
+  color: white;
+  text-decoration: none;
+  font-weight: 650;
+}
+
+.profile-edit:hover {
+  background: #074b93;
+}
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(10rem, 19rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+  padding: 1.25rem;
+}
+
+.profile-media {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.profile-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.04;
+  object-fit: cover;
+  border-radius: 0.55rem;
+  background: #e2effc;
+}
+
+.profile-media small {
+  color: var(--profile-muted);
+}
+
+.profile-media .photo-button {
+  background: #e4f0ff;
+  color: #084da5;
+  font-weight: 650;
+}
+
+.profile-media .photo-button:hover {
+  background: #d2e7ff;
+}
+
+.pump-profile-facts {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--profile-border);
+  border-radius: 0.55rem;
+  background: #f8faff;
+}
+
+.pump-profile-facts dt {
+  color: var(--profile-muted);
+  font-size: 0.88rem;
+}
+
+.pump-profile-facts dd {
+  margin: 0.15rem 0 0;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+
+.pump-profile-card > p {
+  margin: 0 1.25rem 1.25rem;
+  color: var(--profile-muted);
+}
+
+.pump-profile-card form {
+  max-width: 42rem;
+  padding: 1.25rem;
+}
+
+.profile-actions {
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+
+.profile-actions button {
+  margin: 0;
+}
+
+@media (max-width: 47rem) {
+  .profile-layout { grid-template-columns: minmax(0, 1fr); }
+  .profile-media { max-width: 19rem; }
+}

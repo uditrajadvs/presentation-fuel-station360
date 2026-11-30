@@ -1,6 +1,17 @@
+<nav class="workspace-breadcrumb" aria-label="Breadcrumb">
+  <span>Business Setup</span>
+  <span aria-hidden="true">&rsaquo;</span>
+  <span aria-current="page">Business Profile</span>
+</nav>
 <section class="dashboard-card pump-profile-card" aria-labelledby="pump-profile-heading">
-  <h1 id="pump-profile-heading">{{ mode() === 'edit' ? 'Edit pump profile' : 'Pump profile' }}</h1>
-  <p>{{ profile().dealerName }} · Dealer code {{ profile().dealerCode }}</p>
+  <header class="profile-heading">
+    <div>
+      <h1 id="pump-profile-heading">{{ mode() === 'edit' ? 'Edit business profile' : 'Business Profile' }}</h1>
+    </div>
+    @if (mode() === 'view') {
+      <a class="profile-edit" routerLink="/workspace" [queryParams]="{ profile: 'edit' }">Edit</a>
+    }
+  </header>
   @if (mode() === 'edit') {
     <form #profileForm (submit)="save($event, profileForm)">
       <label for="business-name">Pump display name</label>
@@ -64,45 +75,53 @@
         <option value="IOCL"></option>
         <option value="HPCL"></option>
       </datalist>
-      <button type="submit" [disabled]="busy()">Save pump profile</button>
+      <div class="profile-actions">
+        <a routerLink="/workspace" [queryParams]="{ profile: 'view' }">Cancel</a>
+        <button type="submit" [disabled]="busy()">Save profile</button>
+      </div>
     </form>
-    <p><a routerLink="/workspace" [queryParams]="{ profile: 'view' }">Cancel</a></p>
   } @else {
-    <dl class="pump-profile-facts">
-      <div>
-        <dt>Pump display name</dt>
-        <dd>{{ profile().businessName }}</dd>
+    <div class="profile-layout">
+      <div class="profile-media">
+        <img
+          [src]="photo() ?? 'station-blue-hour-480.webp'"
+          [alt]="photo() ? 'Photo of ' + profile().businessName : 'Illustrative fuel station photo'"
+          width="480"
+          height="440"
+        />
+        <input #photoInput type="file" accept="image/jpeg,image/png,image/webp"
+          hidden (change)="changePhoto(photoInput)" />
+        <button class="photo-button" type="button" (click)="photoInput.click()">Change Photo</button>
+        @if (photo()) {
+          <small>Photo saved on this browser.</small>
+        }
+        @if (photoError()) {
+          <p role="alert">{{ photoError() }}</p>
+        }
       </div>
-      <div>
-        <dt>Address</dt>
-        <dd>{{ profile().address || 'Not entered' }}</dd>
-      </div>
-      <div>
-        <dt>City or district</dt>
-        <dd>{{ profile().city || 'Not entered' }}</dd>
-      </div>
-      <div>
-        <dt>State</dt>
-        <dd>{{ profile().state || 'Not entered' }}</dd>
-      </div>
-      <div>
-        <dt>PIN code</dt>
-        <dd>{{ profile().pinCode || 'Not entered' }}</dd>
-      </div>
-      <div>
-        <dt>Contact number</dt>
-        <dd>{{ profile().contactNumber || 'Not entered' }}</dd>
-      </div>
-      <div>
-        <dt>Contact email</dt>
-        <dd>{{ profile().email || 'Not entered' }}</dd>
-      </div>
-      <div>
-        <dt>Primary OMC</dt>
-        <dd>{{ profile().primaryOmcName || 'Pending setup' }}</dd>
-      </div>
-    </dl>
-    <a routerLink="/workspace" [queryParams]="{ profile: 'edit' }">Edit profile</a>
+
+      <dl class="pump-profile-facts">
+        <div>
+          <dt>Business Name</dt>
+          <dd>{{ profile().businessName }}</dd>
+        </div>
+        <div>
+          <dt>Dealer Name</dt>
+          <dd>{{ profile().dealerName }}</dd>
+        </div>
+        <div>
+          <dt>Address</dt>
+          <dd>{{ mailingAddress() || 'Pending setup' }}</dd>
+        </div>
+        <div>
+          <dt>Primary OMC</dt>
+          <dd>{{ profile().primaryOmcName || 'Pending setup' }}</dd>
+        </div>
+      </dl>
+    </div>
+    @if (profile().status === 'CONFIGURED') {
+      <p>Opening balance approval is required before activation.</p>
+    }
   }
   @if (message()) {
     <p role="status">{{ message() }}</p>

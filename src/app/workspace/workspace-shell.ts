@@ -45,6 +45,7 @@ export class WorkspaceShell {
   protected readonly dealerProfile = signal<DealerProfile | null>(null);
   protected readonly sessionBusy = signal(true);
   protected readonly actionBusy = signal(false);
+  protected readonly navigationOpen = signal(true);
   protected readonly sessionError = signal('');
 
   constructor() {
