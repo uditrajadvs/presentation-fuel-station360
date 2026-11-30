@@ -19,6 +19,15 @@ export const routes: Routes = [
       path: 'employees/:employeeId/edit',
       title: 'Edit Employee | FuelStation360',
       loadComponent: () => import('./workspace/employee/employee-create').then((module) => module.EmployeeCreate),
+    }, {
+      path: 'tanks',
+      title: 'Tank Configuration | FuelStation360',
+      data: { tankPage: true },
+      loadComponent: () => import('./workspace/equipment/equipment-setup').then((module) => module.EquipmentSetup),
+    }, {
+      path: 'dispensers-nozzles',
+      title: 'Dispensers & Nozzles | FuelStation360',
+      loadComponent: () => import('./workspace/equipment/equipment-setup').then((module) => module.EquipmentSetup),
     }, ...workspacePages.filter(({ path }) => path !== '').map(({ path, label }) => ({
       path,
       title: `${label} | FuelStation360`,

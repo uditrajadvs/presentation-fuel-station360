@@ -1,0 +1,135 @@
+.tank-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.45rem;
+}
+.tank-card {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.32rem 0.45rem;
+  padding: 0.45rem;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: linear-gradient(140deg, #f5f9ff, #fff 76%);
+}
+[data-tank-color="1"] { --tank: #087d42; --tank-light: #dff6ea; }
+[data-tank-color="2"] { --tank: #bd5200; --tank-light: #fff0dc; }
+[data-tank-color="3"] { --tank: #7843bc; --tank-light: #f0e6ff; }
+
+.tank-icon {
+  position: relative;
+  display: inline-block;
+  width: 1.55rem;
+  height: 1.8rem;
+  border-radius: 32% 32% 16% 16%;
+  background: linear-gradient(90deg, #ffffff35, transparent 20% 76%, #00000025), var(--tank);
+  box-shadow: inset 0 -0.17em #00000025;
+}
+.tank-icon::before {
+  position: absolute;
+  inset: -0.14em 30% auto;
+  height: 0.25em;
+  border-radius: 0.2em;
+  background: var(--tank);
+  content: '';
+}
+.tank-icon::after {
+  position: absolute;
+  inset: 14% 12% 10%;
+  border-block: 1px solid #ffffffb8;
+  border-radius: 0.1em;
+  content: '';
+}
+.tank-illustration {
+  justify-self: center;
+  width: 1.75rem;
+  height: 2.3rem;
+  font-size: 1rem;
+}
+.tank-data { grid-column: 2 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 0.12rem 0.42rem; min-width: 0; }
+.tank-code { padding: 0.08rem 0.35rem; border-radius: 0.35rem; background: var(--tank-light); color: var(--tank); overflow-wrap: anywhere; }
+.tank-data h3 { margin: 0; font-size: 0.92rem; overflow-wrap: anywhere; }
+.tank-data .capacity { flex-basis: 100%; line-height: 1.2; }
+.tank-nozzles {
+  display: grid;
+  gap: 0.1rem;
+  grid-column: 1 / 3;
+  padding: 0.28rem 0.4rem;
+  border-radius: 0.4rem;
+  background: var(--tank-light);
+  color: #102746;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+.tank-details {
+  justify-self: end;
+  border: 0;
+  background: transparent;
+  color: #075ab6;
+  padding: 0.35rem 0.2rem;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.tank-details:disabled { opacity: 0.55; cursor: default; }
+.tank-details:hover:not(:disabled) { background: var(--tank-light); }
+.empty-card { margin: 0; padding: 0.9rem; color: var(--muted); background: white; border: 1px solid var(--line); border-radius: 0.45rem; }
+
+.tank-connections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem;
+}
+.tank-connections > li { padding: 0.35rem; border: 1px solid var(--line); border-radius: 0.35rem; min-width: 0; }
+.tank-connections .overview-empty, .no-connections { color: var(--muted); font-size: 0.82rem; }
+.mapping-tank { display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; font-size: 0.85rem; }
+.mapping-tank small { font-size: 0.78rem; }
+.mapping-tank .tank-icon { width: 0.92rem; height: 1.05rem; font-size: 0.7rem; }
+.nozzle-branches {
+  display: grid;
+  margin: 0.15rem 0 0 0.45rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+}
+.nozzle-branches li { position: relative; padding: 0.12rem 0 0 0.75rem; }
+.nozzle-branches li::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-inline-start: 1px solid var(--tank);
+  content: '';
+}
+.nozzle-branches li:last-child::before { bottom: 50%; }
+.nozzle-branches li::after {
+  position: absolute;
+  inset: 50% auto auto 0;
+  width: 0.5rem;
+  border-top: 1px solid var(--tank);
+  content: '';
+}
+.no-connections { margin: 0.3rem 0 0 1.25rem; }
+.tank-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding: 0.18rem 0.38rem;
+  border-radius: 0.38rem;
+  color: var(--tank);
+  background: var(--tank-light);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.tank-tag .tank-icon { width: 0.65rem; height: 0.72rem; flex: 0 0 0.65rem; font-size: 0.55rem; }
+
+@media (max-width: 35rem) {
+  .tank-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.25rem), 1fr)); }
+  .tank-card { grid-template-columns: 1.75rem minmax(0, 1fr); }
+  .tank-nozzles, .tank-details { grid-column: 1 / -1; }
+}

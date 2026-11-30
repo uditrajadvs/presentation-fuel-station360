@@ -19,6 +19,14 @@
       ariaCurrentWhenActive="page">
       <svg aria-hidden="true"><use href="workspace-icons.svg#employees" /></svg> Employees
     </a>
+    @if (hasProfile()) {
+      <a routerLink="/workspace/tanks" routerLinkActive="current" ariaCurrentWhenActive="page">
+        <svg aria-hidden="true"><use href="workspace-icons.svg#inventory" /></svg> Tanks
+      </a>
+      <a routerLink="/workspace/dispensers-nozzles" routerLinkActive="current" ariaCurrentWhenActive="page">
+        <svg aria-hidden="true"><use href="workspace-icons.svg#operations" /></svg> Dispensers &amp; Nozzles
+      </a>
+    }
   </div>
   @for (page of sections; track page.path) {
     <a [routerLink]="page.path ? ['/workspace', page.path] : ['/workspace']"

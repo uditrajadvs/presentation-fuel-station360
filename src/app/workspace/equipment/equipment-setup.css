@@ -1,0 +1,126 @@
+:host {
+  display: block;
+  grid-column: 1 / -1;
+  min-width: 0;
+  --line: #dce7f3;
+  --muted: #48617d;
+  --tank: #0865d8;
+  --tank-light: #e0efff;
+}
+
+.workspace-breadcrumb { margin-bottom: 0.25rem; }
+.page-heading { margin-bottom: 0.6rem; }
+h1 { margin: 0; font-size: clamp(1.26rem, 1.8vw, 1.55rem); line-height: 1.22; letter-spacing: -0.02em; }
+.page-heading p { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.85rem; }
+
+.dashboard-section {
+  margin-bottom: 0.55rem;
+  padding: 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: #fbfcff;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.5rem;
+}
+.section-heading h2 { font-size: 1.02rem; }
+.section-heading p { margin: 0; color: var(--muted); font-size: 0.8rem; }
+.section-heading .section-icon { width: 1.5rem; height: 1.5rem; flex: 0 0 1.5rem; color: #075ac7; }
+.section-heading .workspace-primary-action { margin-inline-start: auto; }
+
+.equipment-layout, .section-layout, .dispenser-column {
+  display: grid;
+  align-items: start;
+  min-width: 0;
+  gap: 0.5rem;
+}
+.equipment-layout { grid-template-columns: minmax(14rem, 1fr) minmax(0, 2fr); }
+.equipment-layout.with-editor { grid-template-columns: minmax(13rem, 1fr) minmax(0, 1.8fr) minmax(13rem, 0.88fr); }
+.section-layout.with-editor { grid-template-columns: minmax(0, 1fr) minmax(14rem, 19rem); }
+
+.equipment-card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: white;
+}
+
+.card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.44rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+h2 { font-size: 1.05rem; margin: 0; }
+.card-heading h3 { font-size: 0.95rem; margin: 0; }
+.card-heading .workspace-primary-action { padding: 0.4rem 0.65rem; font-size: 0.8rem; }
+.card-heading span, .card-note, small { color: var(--muted); font-size: 0.85rem; }
+.card-note { margin: 0.75rem 0.9rem 0; }
+.table-scroll { overflow-x: auto; padding: 0.3rem 0.55rem 0.45rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+thead { background: #eef4fb; }
+th, td { text-align: start; padding: 0.27rem 0.4rem; border-bottom: 1px solid var(--line); }
+.capacity { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.status {
+  display: inline-block;
+  border-radius: 1rem;
+  padding: 0.12rem 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  background: #fff2d9;
+  color: #7a4800;
+  white-space: nowrap;
+}
+.status.active { color: #116040; background: #dcf5e8; }
+.status.active::before { content: ''; display: inline-block; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #0b8e4b; margin-inline-end: 0.35rem; vertical-align: 0.06em; }
+
+.row-action, .secondary-action {
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  color: #075ab6;
+  background: white;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.row-action:hover:not(:disabled), .secondary-action:hover:not(:disabled) { background: #edf5ff; }
+.row-action:disabled, .secondary-action:disabled { opacity: 0.55; cursor: default; }
+.row-action { padding: 0.24rem 0.4rem; }
+.row-action svg { display: block; width: 0.85rem; height: 0.85rem; }
+.close-editor { padding: 0.1rem 0.38rem; font-size: 1.1rem; }
+
+.form-error { color: #9d2430; }
+.feedback { padding: 0.55rem 0.75rem; color: #145d3e; border-radius: 0.4rem; background: #e4f5ec; }
+
+@media (max-width: 80rem) {
+  .equipment-layout.with-editor { grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem); }
+  .equipment-layout.with-editor .nozzle-mapping { grid-area: 1 / 1; }
+  .equipment-layout.with-editor .editor { grid-area: 1 / 2; }
+  .equipment-layout.with-editor .dispenser-column { grid-column: 1 / -1; }
+}
+
+@media (max-width: 62rem) {
+  .equipment-layout, .equipment-layout.with-editor, .section-layout.with-editor { grid-template-columns: minmax(0, 1fr); }
+  .nozzle-mapping, .editor, .equipment-layout.with-editor .editor { grid-area: 1 / 1; }
+  .equipment-layout.with-editor .nozzle-mapping { grid-area: 2 / 1; }
+  .equipment-layout .dispenser-column { grid-column: 1; }
+}
+
+@media (max-width: 35rem) {
+  .section-heading { flex-wrap: wrap; }
+  .section-heading .workspace-primary-action { margin-inline-start: 0; }
+}
+
+@media (pointer: coarse) {
+  .row-action { min-width: 2rem; min-height: 2rem; }
+}
