@@ -1,0 +1,67 @@
+<nav class="workspace-breadcrumb" aria-label="Breadcrumb">
+  <span>Business Setup</span><span aria-hidden="true">&rsaquo;</span>
+  <a routerLink="/workspace/employees">Employees</a><span aria-hidden="true">&rsaquo;</span>
+  <span aria-current="page">{{ title() }}</span>
+</nav>
+<section class="employee-create" aria-labelledby="employee-create-heading">
+  <header><h1 id="employee-create-heading">{{ title() }}</h1></header>
+  @let state = formState();
+  @switch (state.status) {
+    @case ('loading') { <p role="status">Loading employee form…</p> }
+    @case ('no-business') { <p>Choose a pump on the <a routerLink="/workspace">dashboard</a>.</p> }
+    @case ('error') { <p role="alert">Could not load the employee form for this pump.</p> }
+    @case ('loaded') {
+      <form #employeeForm (submit)="save($event, employeeForm)">
+        <fieldset class="employee-details" [disabled]="saving()">
+          <label for="employee-name">Full Name <span aria-hidden="true">*</span></label>
+          <input id="employee-name" name="displayName" maxlength="150" required
+            [value]="state.employee?.displayName ?? ''" />
+          <label for="employee-contact">Contact Number <span aria-hidden="true">*</span></label>
+          <input id="employee-contact" name="contactNumber" type="tel" maxlength="20" required
+            [value]="state.employee?.contactNumber ?? ''" />
+          <label for="employee-role">Role <span aria-hidden="true">*</span></label>
+          <select #role id="employee-role" name="roleCode" required (change)="selectRole(role.value)">
+            <option value="">Select a role</option>
+            @for (option of state.roles; track option.code) {
+              <option [value]="option.code" [selected]="option.code === state.employee?.roleCode">{{ option.name }}</option>
+            }
+          </select>
+          @if (state.employee; as employee) {
+            <p class="employee-username">Username <strong>{{ employee.username }}</strong></p>
+          } @else {
+            <h2>Sign-in details</h2>
+          <label for="employee-username">Username <span aria-hidden="true">*</span></label>
+          <input id="employee-username" name="username" autocomplete="off" minlength="3" maxlength="100" required />
+          <label for="employee-password">Temporary Password <span aria-hidden="true">*</span></label>
+          <input id="employee-password" name="temporaryPassword" type="password" autocomplete="new-password"
+            minlength="8" required />
+          <label for="employee-confirm-password">Confirm Password <span aria-hidden="true">*</span></label>
+          <input id="employee-confirm-password" name="confirmTemporaryPassword" type="password"
+            autocomplete="new-password" minlength="8" required />
+          }
+        </fieldset>
+        <aside>
+          <div class="role-description">
+            <h2>Role Description</h2>
+            @if (selectedRole(); as role) {
+              <h3>{{ role.name }}</h3>
+              <p>{{ role.description }}</p>
+            } @else {
+              <p>Select a role to see its description.</p>
+            }
+          </div>
+          <label class="employee-active">
+            <input type="checkbox" name="active" [checked]="state.employee?.active ?? true" [disabled]="saving()" /> Active
+          </label>
+        </aside>
+        @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+        <footer>
+          <a class="cancel-action" routerLink="/workspace/employees">Cancel</a>
+          <button class="workspace-primary-action" type="submit" [disabled]="saving() || !state.roles.length">
+            {{ saving() ? 'Saving…' : 'Save Employee' }}
+          </button>
+        </footer>
+      </form>
+    }
+  }
+</section>

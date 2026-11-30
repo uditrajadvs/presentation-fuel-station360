@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { ApiClient } from '../../core/api-client';
 
 export interface DealerProfile {
+  id: number;
   businessName: string;
   dealerCode: string;
   dealerName: string;

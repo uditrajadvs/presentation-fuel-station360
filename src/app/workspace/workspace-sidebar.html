@@ -1,0 +1,30 @@
+<a class="sidebar-brand" routerLink="/workspace">
+  <img src="fuel-pump.svg" alt="" width="24" height="24" />
+  <span>FuelStation<span class="brand-edition">360</span></span>
+</a>
+<nav aria-label="Workspace navigation">
+  <a routerLink="/workspace" routerLinkActive="current"
+    [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
+    <svg aria-hidden="true"><use href="workspace-icons.svg#home" /></svg> Dashboard
+  </a>
+  <div class="setup-links" role="group" aria-labelledby="setup-nav-heading">
+    <span id="setup-nav-heading"><svg aria-hidden="true"><use href="workspace-icons.svg#setup" /></svg> Business Setup</span>
+    @if (hasProfile()) {
+      <a routerLink="/workspace" [queryParams]="{ profile: 'view' }"
+        [class.current]="profileOpen()" [attr.aria-current]="profileOpen() ? 'page' : null">
+        <svg aria-hidden="true"><use href="workspace-icons.svg#profile" /></svg> Business Profile
+      </a>
+    }
+    <a routerLink="/workspace/employees" routerLinkActive="current"
+      ariaCurrentWhenActive="page">
+      <svg aria-hidden="true"><use href="workspace-icons.svg#employees" /></svg> Employees
+    </a>
+  </div>
+  @for (page of sections; track page.path) {
+    <a [routerLink]="page.path ? ['/workspace', page.path] : ['/workspace']"
+      routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page">
+      <svg aria-hidden="true"><use [attr.href]="'workspace-icons.svg#' + page.path" /></svg> {{ page.label }}
+    </a>
+  }
+</nav>

@@ -11,12 +11,22 @@ export const routes: Routes = [
     path: 'workspace',
     component: WorkspaceShell,
     title: 'Dashboard | FuelStation360',
-    children: workspacePages.filter(({ path }) => path !== '').map(({ path, label }) => ({
+    children: [{
+      path: 'employees/add',
+      title: 'Add Employee | FuelStation360',
+      loadComponent: () => import('./workspace/employee/employee-create').then((module) => module.EmployeeCreate),
+    }, {
+      path: 'employees/:employeeId/edit',
+      title: 'Edit Employee | FuelStation360',
+      loadComponent: () => import('./workspace/employee/employee-create').then((module) => module.EmployeeCreate),
+    }, ...workspacePages.filter(({ path }) => path !== '').map(({ path, label }) => ({
       path,
       title: `${label} | FuelStation360`,
       data: { label },
-      loadComponent: () => import('./workspace/workspace-placeholder').then((module) => module.WorkspacePlaceholder),
-    })),
+      loadComponent: path === 'employees'
+        ? () => import('./workspace/employee/employee-roster').then((module) => module.EmployeeRoster)
+        : () => import('./workspace/workspace-placeholder').then((module) => module.WorkspacePlaceholder),
+    }))],
   },
   { path: 'forgot-password', component: PasswordRecovery, title: 'Forgot password | FuelStation360' },
   { path: 'reset-password', component: PasswordRecovery, title: 'Reset password | FuelStation360' },

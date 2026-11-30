@@ -1,0 +1,165 @@
+:host {
+  display: block;
+  grid-column: 1 / -1;
+  min-width: 0;
+  --roster-line: #e1eaf5;
+  --roster-muted: #415979;
+}
+
+section {
+  border: 1px solid var(--roster-line);
+  border-radius: 0.55rem;
+  background: white;
+}
+
+.roster-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--roster-line);
+}
+
+h2 { margin: 0; font-size: 1.35rem; }
+section > p { margin-inline: 1.25rem; }
+
+.roster-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(9rem, 2fr);
+  gap: 0.55rem;
+  padding: 0.55rem 0.65rem;
+}
+
+.roster-filters input,
+.roster-filters select {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #ccdaec;
+  border-radius: 0.4rem;
+  background: #fbfdff;
+  color: inherit;
+  font: inherit;
+  font-size: 0.84rem;
+}
+
+.roster-search { position: relative; }
+.roster-search input { padding-inline-start: 1.85rem; }
+.roster-search::before,
+.roster-search::after {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+}
+.roster-search::before {
+  left: 0.65rem;
+  top: 0.7rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border: 1.5px solid #5c789a;
+  border-radius: 50%;
+}
+.roster-search::after {
+  left: 1.12rem;
+  top: 1.17rem;
+  width: 0.25rem;
+  height: 1.5px;
+  transform: rotate(45deg);
+  background: #5c789a;
+}
+
+.table-scroll { overflow-x: auto; margin-inline: 0.65rem; }
+table { border-collapse: collapse; width: 100%; }
+th, td {
+  text-align: left;
+  padding: 0.45rem 0.55rem;
+  border-bottom: 1px solid var(--roster-line);
+  font-size: 0.86rem;
+}
+thead { background: #eff4fa; }
+thead th:first-child { width: 32%; }
+thead th:nth-child(2), thead th:nth-child(3) { width: 24%; }
+.employee-actions { text-align: center; }
+.employee-edit {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 0.35rem;
+  color: #075ac7;
+}
+.employee-edit:hover, .employee-edit:focus-visible { background: #e4effd; }
+.employee-edit svg { width: 1rem; height: 1rem; }
+tbody th { font-weight: 600; }
+
+.employee-name {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.employee-avatar {
+  display: grid;
+  flex: 0 0 1.55rem;
+  place-items: center;
+  height: 1.55rem;
+  border-radius: 50%;
+  background: #e3eefb;
+  color: #184675;
+  font-size: 0.72rem;
+}
+
+.employee-status {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 1rem;
+  background: #edf1f6;
+  color: var(--roster-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.employee-status.active { background: #dcf5e8; color: #116040; }
+
+.roster-footer,
+.roster-pagination {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.roster-footer {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 0.55rem 0.65rem;
+  color: var(--roster-muted);
+  font-size: 0.85rem;
+}
+
+.roster-pagination button,
+.roster-pagination span {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 2rem;
+  min-height: 2rem;
+  border: 1px solid #ccdaec;
+  border-radius: 0.4rem;
+}
+
+.roster-pagination button {
+  background: white;
+  color: #075ab6;
+  font: inherit;
+  cursor: pointer;
+}
+
+.roster-pagination span { background: #075ab6; border-color: #075ab6; color: white; }
+.roster-pagination button:disabled { opacity: 0.5; cursor: default; }
+
+@media (max-width: 35rem) {
+  .roster-filters { grid-template-columns: minmax(0, 1fr); }
+}

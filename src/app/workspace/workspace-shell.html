@@ -1,28 +1,29 @@
-<main class="dashboard">
+@let businessWorkspace = identity()?.userType === 'BUSINESS_USER';
+<main class="dashboard" [class.business-workspace]="businessWorkspace"
+  [class.navigation-collapsed]="businessWorkspace && !navigationOpen()">
   <header class="dashboard-header">
-    <a routerLink="/workspace" class="dashboard-brand">
-      <img src="fuel-pump.svg" alt="" width="32" height="32" /> FuelStation360
-    </a>
+    @if (businessWorkspace) {
+      <button class="navigation-toggle" type="button" aria-label="Toggle workspace navigation"
+        aria-controls="workspace-sidebar" [attr.aria-expanded]="navigationOpen()"
+        (click)="navigationOpen.set(!navigationOpen())">
+        <span aria-hidden="true"></span>
+      </button>
+    } @else {
+      <a routerLink="/workspace" class="dashboard-brand">
+        <img src="fuel-pump.svg" alt="" width="32" height="32" /> FuelStation360
+      </a>
+    }
     @if (identity(); as account) {
       <div class="dashboard-user">
-        <span>{{ account.displayName }}</span>
-        @if (dealerProfile()) {
+        @if (businessWorkspace) {
           <details class="profile-menu" #profileMenu>
-            <summary aria-label="Pump profile options">
-              <svg
-                viewBox="0 0 24 24"
-                width="22"
-                height="22"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="8" r="3" />
-                <path d="M5 20v-2a7 7 0 0 1 14 0v2" />
-              </svg>
+            <summary aria-label="Account menu">
+              <span class="account-avatar" aria-hidden="true">{{ account.displayName.charAt(0).toUpperCase() }}</span>
+              {{ account.displayName }}
+              <span class="account-chevron" aria-hidden="true"></span>
             </summary>
-            <nav aria-label="Pump profile">
+            <nav aria-label="Account actions">
+              @if (dealerProfile()) {
               <a
                 routerLink="/workspace"
                 [queryParams]="{ profile: 'view' }"
@@ -35,10 +36,13 @@
                 (click)="profileMenu.open = false"
                 >Edit profile</a
               >
+              }
+              <button type="button" [disabled]="sessionBusy() || actionBusy()"
+                (click)="profileMenu.open = false; signOut()">Sign out</button>
             </nav>
           </details>
-        }
-        @if (account.userType !== 'BUSINESS_USER') {
+        } @else {
+          <span>{{ account.displayName }}</span>
           <button type="button" (click)="signOut()" [disabled]="sessionBusy() || actionBusy()">
             Sign out
           </button>
@@ -46,16 +50,21 @@
       </div>
     }
   </header>
-  <div class="dashboard-layout" [class.has-sidebar]="identity()?.userType === 'BUSINESS_USER'">
-    @if (identity()?.userType === 'BUSINESS_USER') {
-      <app-workspace-sidebar [busy]="sessionBusy() || actionBusy()" (signOut)="signOut()" />
+  <div class="dashboard-layout">
+    @if (businessWorkspace) {
+      <app-workspace-sidebar
+        id="workspace-sidebar"
+        [hidden]="!navigationOpen()"
+        [hasProfile]="dealerProfile() !== null"
+        [profileOpen]="profileMode() !== null && !hasWorkspaceSection()"
+      />
     }
     <div class="dashboard-grid">
       @if (identity(); as account) {
         @if (account.userType === 'BUSINESS_USER') {
-          <router-outlet />
+          <router-outlet [routerOutletData]="selectedBusiness()?.id ?? null" />
         }
-        @if (profileMode() && dealerProfile(); as profile) {
+        @if (!hasWorkspaceSection() && profileMode() && dealerProfile(); as profile) {
           <app-pump-profile
             [profile]="profile"
             [mode]="profileMode()!"

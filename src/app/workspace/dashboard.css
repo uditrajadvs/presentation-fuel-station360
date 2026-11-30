@@ -41,19 +41,88 @@
   background: transparent;
 }
 
+.business-workspace {
+  display: grid;
+  grid-template-columns: 12.5rem minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  background: #f7f9fd;
+}
+
+.business-workspace .dashboard-layout { display: contents; }
+.business-workspace app-workspace-sidebar {
+  grid-column: 1;
+  grid-row: 1 / -1;
+}
+
+.business-workspace .dashboard-header {
+  grid-column: 2;
+  grid-row: 1;
+  flex-wrap: nowrap;
+  min-height: 3.35rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid #e5edf6;
+  background: #fbfdff;
+  color: #102746;
+}
+
+.business-workspace .dashboard-grid {
+  grid-column: 2;
+  grid-row: 2;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.9rem 1rem 1.5rem;
+}
+
+.business-workspace.navigation-collapsed { grid-template-columns: 0 minmax(0, 1fr); }
+
+.navigation-toggle {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  background: transparent;
+  color: #14365b;
+}
+
+.navigation-toggle span {
+  width: 0.95rem;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  box-shadow: 0 -4px currentColor, 0 4px currentColor;
+}
+
 .profile-menu {
   position: relative;
 }
 
 .profile-menu summary {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid #a3bbd8;
-  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 650;
   list-style: none;
   cursor: pointer;
+}
+
+.account-avatar {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: #e1edf9;
+  color: #194779;
+}
+
+.account-chevron {
+  width: 0.4rem;
+  height: 0.4rem;
+  transform: translateY(-0.1rem) rotate(45deg);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
 }
 
 .profile-menu summary::-webkit-details-marker {
@@ -73,41 +142,26 @@
   box-shadow: 0 0.35rem 1.25rem #153b7130;
 }
 
-.profile-menu a {
+.profile-menu a,
+.profile-menu button {
   padding: 0.5rem 0.65rem;
   border-radius: 0.35rem;
   color: #08469f;
   text-decoration: none;
+  text-align: start;
+  border: 0;
 }
 
 .profile-menu a:hover,
-.profile-menu a:focus-visible {
+.profile-menu a:focus-visible,
+.profile-menu button:hover,
+.profile-menu button:focus-visible {
   background: #e3edff;
-}
-
-.pump-profile-card {
-  grid-column: 1 / -1;
-}
-
-.pump-profile-card h1 {
-  margin: 0;
-  font-size: clamp(1.65rem, 4vw, 2.5rem);
-}
-
-.pump-profile-facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: 1rem;
-}
-
-.pump-profile-facts dd {
-  margin: 0.2rem 0 0;
-  overflow-wrap: anywhere;
-  font-weight: 650;
 }
 
 .dashboard-grid {
   display: grid;
+  align-content: start;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 1.25rem;
   width: min(72rem, 100% - 2rem);
@@ -115,11 +169,7 @@
   padding-block: clamp(1.5rem, 5vw, 3.5rem);
 }
 
-.dashboard-layout.has-sidebar {
-  display: grid;
-  grid-template-columns: 14rem minmax(0, 1fr);
-  min-height: calc(100svh - 4rem);
-}
+.dashboard-grid > router-outlet { display: none; }
 
 .dashboard-intro {
   grid-column: 1 / -1;
@@ -181,12 +231,17 @@
 }
 
 @media (max-width: 47rem) {
-  .dashboard-grid,
-  .dashboard-layout.has-sidebar {
+  .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 43rem) {
+  .business-workspace,
+  .business-workspace.navigation-collapsed {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
   }
 
-  .dashboard-layout.has-sidebar {
-    grid-template-rows: auto 1fr;
-  }
+  .business-workspace .dashboard-header { grid-area: 1 / 1; }
+  .business-workspace app-workspace-sidebar { grid-area: 2 / 1; }
+  .business-workspace .dashboard-grid { grid-area: 3 / 1; }
 }
