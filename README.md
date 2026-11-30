@@ -18,6 +18,8 @@ Under Employees, pump owners can choose **Add Employee** to set the employee's n
 
 The roster's **Actions** column lets owners edit staff details, role and active status. Usernames and passwords are managed separately from staff profile edits.
 
+Open **Business Setup → Roles & Permissions** to configure Manager, Cashier, Attendant and Other for the selected pump. Select individual permissions or a whole group. **Reset** restores the last saved selection for the current role. **Save Permissions** stores that role's choices for the upcoming Operations and Finance modules.
+
 ## Tank and nozzle configuration
 
 Open **Business Setup → Tanks** (`/workspace/tanks`) for the combined dashboard. Tank cards show capacity, connected nozzle counts and nozzle IDs. **Dispensers & Nozzles** (`/workspace/dispensers-nozzles`) opens the focused equipment view with dispenser counts, the nozzle table and the tank-to-nozzle mapping.

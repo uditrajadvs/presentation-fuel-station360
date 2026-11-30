@@ -28,6 +28,10 @@ export const routes: Routes = [
       path: 'dispensers-nozzles',
       title: 'Dispensers & Nozzles | FuelStation360',
       loadComponent: () => import('./workspace/equipment/equipment-setup').then((module) => module.EquipmentSetup),
+    }, {
+      path: 'role-permissions',
+      title: 'Roles & Permissions | FuelStation360',
+      loadComponent: () => import('./workspace/permissions/role-permissions').then((module) => module.RolePermissions),
     }, ...workspacePages.filter(({ path }) => path !== '').map(({ path, label }) => ({
       path,
       title: `${label} | FuelStation360`,

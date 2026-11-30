@@ -7,26 +7,36 @@
     [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
     <svg aria-hidden="true"><use href="workspace-icons.svg#home" /></svg> Dashboard
   </a>
-  <div class="setup-links" role="group" aria-labelledby="setup-nav-heading">
-    <span id="setup-nav-heading"><svg aria-hidden="true"><use href="workspace-icons.svg#setup" /></svg> Business Setup</span>
-    @if (hasProfile()) {
-      <a routerLink="/workspace" [queryParams]="{ profile: 'view' }"
-        [class.current]="profileOpen()" [attr.aria-current]="profileOpen() ? 'page' : null">
-        <svg aria-hidden="true"><use href="workspace-icons.svg#profile" /></svg> Business Profile
+  <div class="setup-group">
+    <button id="setup-nav-heading" type="button" aria-controls="setup-nav-links"
+      [attr.aria-expanded]="setupOpen()" (click)="setupOpen.set(!setupOpen())">
+      <svg aria-hidden="true"><use href="workspace-icons.svg#setup" /></svg> Business Setup
+      <span class="setup-chevron" aria-hidden="true"></span>
+    </button>
+    <div id="setup-nav-links" class="setup-links" role="group" aria-labelledby="setup-nav-heading"
+      [hidden]="!setupOpen()">
+      @if (hasProfile()) {
+        <a routerLink="/workspace" [queryParams]="{ profile: 'view' }"
+          [class.current]="profileOpen()" [attr.aria-current]="profileOpen() ? 'page' : null">
+          <svg aria-hidden="true"><use href="workspace-icons.svg#profile" /></svg> Business Profile
+        </a>
+      }
+      <a routerLink="/workspace/employees" routerLinkActive="current"
+        ariaCurrentWhenActive="page">
+        <svg aria-hidden="true"><use href="workspace-icons.svg#employees" /></svg> Employees
       </a>
-    }
-    <a routerLink="/workspace/employees" routerLinkActive="current"
-      ariaCurrentWhenActive="page">
-      <svg aria-hidden="true"><use href="workspace-icons.svg#employees" /></svg> Employees
-    </a>
-    @if (hasProfile()) {
-      <a routerLink="/workspace/tanks" routerLinkActive="current" ariaCurrentWhenActive="page">
-        <svg aria-hidden="true"><use href="workspace-icons.svg#inventory" /></svg> Tanks
-      </a>
-      <a routerLink="/workspace/dispensers-nozzles" routerLinkActive="current" ariaCurrentWhenActive="page">
-        <svg aria-hidden="true"><use href="workspace-icons.svg#operations" /></svg> Dispensers &amp; Nozzles
-      </a>
-    }
+      @if (hasProfile()) {
+        <a routerLink="/workspace/role-permissions" routerLinkActive="current" ariaCurrentWhenActive="page">
+          <svg aria-hidden="true"><use href="workspace-icons.svg#settings" /></svg> Roles &amp; Permissions
+        </a>
+        <a routerLink="/workspace/tanks" routerLinkActive="current" ariaCurrentWhenActive="page">
+          <svg aria-hidden="true"><use href="workspace-icons.svg#inventory" /></svg> Tanks
+        </a>
+        <a routerLink="/workspace/dispensers-nozzles" routerLinkActive="current" ariaCurrentWhenActive="page">
+          <svg aria-hidden="true"><use href="workspace-icons.svg#operations" /></svg> Dispensers &amp; Nozzles
+        </a>
+      }
+    </div>
   </div>
   @for (page of sections; track page.path) {
     <a [routerLink]="page.path ? ['/workspace', page.path] : ['/workspace']"
