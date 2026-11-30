@@ -1,3 +1,24 @@
 import { Routes } from '@angular/router';
+import { Login } from './auth/login';
+import { PasswordRecovery } from './auth/password-recovery';
+import { WorkspaceShell } from './workspace/workspace-shell';
+import { workspacePages } from './workspace/workspace-pages';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'login' },
+  { path: 'login', component: Login, title: 'Sign in | FuelStation360' },
+  {
+    path: 'workspace',
+    component: WorkspaceShell,
+    title: 'Dashboard | FuelStation360',
+    children: workspacePages.filter(({ path }) => path !== '').map(({ path, label }) => ({
+      path,
+      title: `${label} | FuelStation360`,
+      data: { label },
+      loadComponent: () => import('./workspace/workspace-placeholder').then((module) => module.WorkspacePlaceholder),
+    })),
+  },
+  { path: 'forgot-password', component: PasswordRecovery, title: 'Forgot password | FuelStation360' },
+  { path: 'reset-password', component: PasswordRecovery, title: 'Reset password | FuelStation360' },
+  { path: '**', redirectTo: 'login' },
+];

@@ -1,0 +1,113 @@
+<section class="dashboard-card pump-profile-card" aria-labelledby="pump-profile-heading">
+  <h1 id="pump-profile-heading">{{ mode() === 'edit' ? 'Edit pump profile' : 'Pump profile' }}</h1>
+  <p>{{ profile().dealerName }} · Dealer code {{ profile().dealerCode }}</p>
+  @if (mode() === 'edit') {
+    <form #profileForm (submit)="save($event, profileForm)">
+      <label for="business-name">Pump display name</label>
+      <input
+        id="business-name"
+        name="businessName"
+        [value]="profile().businessName"
+        maxlength="150"
+        required
+      />
+      <label for="address">Pump address</label>
+      <input
+        id="address"
+        name="address"
+        [value]="profile().address ?? ''"
+        maxlength="1000"
+        required
+      />
+      <label for="city">City or district</label>
+      <input id="city" name="city" [value]="profile().city ?? ''" maxlength="150" required />
+      <label for="state">State</label>
+      <input id="state" name="state" [value]="profile().state ?? ''" maxlength="150" required />
+      <label for="pin">PIN code</label>
+      <input
+        id="pin"
+        name="pinCode"
+        [value]="profile().pinCode ?? ''"
+        inputmode="numeric"
+        pattern="[1-9][0-9]{5}"
+        maxlength="6"
+        required
+      />
+      <label for="phone">Contact number</label>
+      <input
+        id="phone"
+        name="contactNumber"
+        type="tel"
+        [value]="profile().contactNumber ?? ''"
+        maxlength="20"
+        required
+      />
+      <label for="dealer-email">Email (optional)</label>
+      <input
+        id="dealer-email"
+        name="email"
+        type="email"
+        [value]="profile().email ?? ''"
+        maxlength="150"
+      />
+      <label for="omc">Primary OMC</label>
+      <input
+        id="omc"
+        name="primaryOmcName"
+        list="omc-options"
+        [value]="profile().primaryOmcName ?? ''"
+        maxlength="150"
+        required
+      />
+      <datalist id="omc-options">
+        <option value="BPCL"></option>
+        <option value="IOCL"></option>
+        <option value="HPCL"></option>
+      </datalist>
+      <button type="submit" [disabled]="busy()">Save pump profile</button>
+    </form>
+    <p><a routerLink="/workspace" [queryParams]="{ profile: 'view' }">Cancel</a></p>
+  } @else {
+    <dl class="pump-profile-facts">
+      <div>
+        <dt>Pump display name</dt>
+        <dd>{{ profile().businessName }}</dd>
+      </div>
+      <div>
+        <dt>Address</dt>
+        <dd>{{ profile().address || 'Not entered' }}</dd>
+      </div>
+      <div>
+        <dt>City or district</dt>
+        <dd>{{ profile().city || 'Not entered' }}</dd>
+      </div>
+      <div>
+        <dt>State</dt>
+        <dd>{{ profile().state || 'Not entered' }}</dd>
+      </div>
+      <div>
+        <dt>PIN code</dt>
+        <dd>{{ profile().pinCode || 'Not entered' }}</dd>
+      </div>
+      <div>
+        <dt>Contact number</dt>
+        <dd>{{ profile().contactNumber || 'Not entered' }}</dd>
+      </div>
+      <div>
+        <dt>Contact email</dt>
+        <dd>{{ profile().email || 'Not entered' }}</dd>
+      </div>
+      <div>
+        <dt>Primary OMC</dt>
+        <dd>{{ profile().primaryOmcName || 'Pending setup' }}</dd>
+      </div>
+    </dl>
+    <a routerLink="/workspace" [queryParams]="{ profile: 'edit' }">Edit profile</a>
+  }
+  @if (message()) {
+    <p role="status">{{ message() }}</p>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+</section>
