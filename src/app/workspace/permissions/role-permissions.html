@@ -1,0 +1,80 @@
+<nav class="workspace-breadcrumb" aria-label="Breadcrumb">
+  <span>Business Setup</span><span aria-hidden="true">&rsaquo;</span>
+  <span aria-current="page">Roles &amp; Permissions</span>
+</nav>
+
+<header class="page-heading">
+  <h1>Roles &amp; Permissions</h1>
+  <p>Configure staff permissions for this pump.</p>
+</header>
+
+@if (businessId() === null) {
+  <p>Choose a pump on the <a routerLink="/workspace">dashboard</a>.</p>
+} @else if (configuration.error()) {
+  <p role="alert">Could not load roles and permissions for this pump.</p>
+  <button class="secondary-action" type="button" (click)="configuration.reload()">Retry</button>
+} @else if (configuration.isLoading()) {
+  <p role="status">Loading role permissions&hellip;</p>
+} @else {
+  <div class="permission-layout">
+    <nav class="permission-card role-picker" aria-labelledby="role-heading">
+      <h2 id="role-heading">Roles</h2>
+      @for (item of roles(); track item.code) {
+        <button type="button" class="role-button" [class.selected]="item.code === role()?.code"
+          [attr.aria-pressed]="item.code === role()?.code" [disabled]="saving()" (click)="chooseRole(item)">
+          <svg aria-hidden="true"><use href="workspace-icons.svg#employees" /></svg>
+          {{ item.name }}
+        </button>
+      } @empty {
+        <p>No staff roles are available.</p>
+      }
+    </nav>
+
+    @if (role(); as currentRole) {
+      <section class="permission-card permissions" aria-labelledby="permissions-heading">
+        <header>
+          <h2 id="permissions-heading">Permissions for {{ currentRole.name }}</h2>
+          <label class="select-all">
+            <input #all type="checkbox" [checked]="permissions().length > 0 && selectionCount(permissions()) === permissions().length"
+              [indeterminate]="selectionCount(permissions()) > 0 && selectionCount(permissions()) < permissions().length"
+              [disabled]="saving() || !permissions().length" (change)="toggleGroup(permissions(), all.checked)" />
+            Select All
+          </label>
+        </header>
+        <div class="permission-groups">
+          @for (group of groups(); track group[0]) {
+            @let items = group[1];
+            @let selectedCount = selectionCount(items);
+            <fieldset [disabled]="saving()">
+              <legend class="screen-reader-only">{{ group[0] }}</legend>
+              <label class="group-label">
+                <input #groupCheck type="checkbox" [checked]="selectedCount === items.length"
+                  [indeterminate]="selectedCount > 0 && selectedCount < items.length"
+                  (change)="toggleGroup(items, groupCheck.checked)" />
+                {{ group[0] }}
+                <small>{{ selectedCount }} of {{ items.length }}</small>
+              </label>
+              @for (permission of items; track permission.code) {
+                <label class="permission-row">
+                  <input #check type="checkbox" [checked]="selected().has(permission.code)"
+                    (change)="toggle([permission.code], check.checked)" />
+                  {{ permission.name }}
+                </label>
+              }
+            </fieldset>
+          }
+        </div>
+        <footer>
+          <div class="feedback">
+            @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+            @if (feedback()) { <p role="status">{{ feedback() }}</p> }
+          </div>
+          <button class="secondary-action" type="button" [disabled]="!changed() || saving()" (click)="reset()">Reset</button>
+          <button class="workspace-primary-action" type="button" [disabled]="!changed() || saving()" (click)="save()">
+            {{ saving() ? 'Saving…' : 'Save Permissions' }}
+          </button>
+        </footer>
+      </section>
+    }
+  </div>
+}

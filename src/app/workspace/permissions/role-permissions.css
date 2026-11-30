@@ -1,0 +1,41 @@
+:host { display: block; grid-column: 1 / -1; min-width: 0; --line: #dce7f3; --muted: #48617d; }
+.page-heading { margin-bottom: 0.75rem; }
+h1 { margin: 0; font-size: 1.45rem; }
+.page-heading p { margin: 0.2rem 0 0; color: var(--muted); }
+.permission-layout { display: grid; grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr); gap: 0.75rem; align-items: start; }
+.permission-card { border: 1px solid var(--line); border-radius: 0.6rem; background: white; min-width: 0; }
+.role-picker { display: grid; gap: 0.3rem; padding: 0.6rem; }
+h2 { margin: 0; font-size: 1rem; }
+.role-picker h2 { padding: 0.15rem 0.35rem 0.3rem; }
+.role-button {
+  display: flex; align-items: center; gap: 0.4rem; text-align: start; padding: 0.45rem 0.6rem;
+  border: 1px solid transparent; border-radius: 0.35rem; background: #f6f9fd; color: #182e4e;
+  font: inherit; font-size: 0.88rem; cursor: pointer;
+}
+.role-button svg { width: 1rem; height: 1rem; flex: 0 0 1rem; }
+.role-button:hover, .role-button.selected { background: #e2efff; border-color: #cde0f9; color: #075ab6; }
+.permissions > header, footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 0.7rem 0.85rem; }
+.permissions > header { justify-content: space-between; border-bottom: 1px solid var(--line); }
+.permission-groups { display: grid; gap: 0.45rem; padding: 0.65rem 0.85rem; }
+fieldset { min-width: 0; padding: 0; margin: 0; border: 1px solid var(--line); border-radius: 0.4rem; }
+.screen-reader-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.select-all, .group-label, .permission-row { display: flex; align-items: center; gap: 0.55rem; font-size: 0.9rem; cursor: pointer; }
+.group-label { padding: 0.35rem 0.65rem; font-weight: 650; background: #edf4fc; border-radius: 0.4rem 0.4rem 0 0; }
+.group-label small { margin-inline-start: auto; color: var(--muted); font-weight: 400; }
+.permission-row { padding: 0.3rem 0.65rem 0.3rem 1.6rem; }
+.permission-row + .permission-row { border-top: 1px solid #edf2f8; }
+input[type='checkbox'] { margin: 0; accent-color: #075ac7; }
+footer { justify-content: flex-end; border-top: 1px solid var(--line); }
+.feedback { flex: 1 1 10rem; color: #146143; font-size: 0.85rem; }
+.feedback p { margin: 0; }
+.error { color: #9d2430; }
+.secondary-action {
+  padding: 0.42rem 0.7rem; border: 1px solid var(--line); border-radius: 0.4rem; color: #075ab6;
+  background: white; font: inherit; font-size: 0.88rem; font-weight: 650; cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: default; }
+@media (max-width: 42rem) {
+  .permission-layout { grid-template-columns: minmax(0, 1fr); }
+  .role-picker { grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); }
+  .role-picker h2 { grid-column: 1 / -1; }
+}

@@ -1,5 +1,5 @@
-import { Component, input } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, effect, inject, input, signal } from '@angular/core';
+import { PRIMARY_OUTLET, Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { workspacePages } from './workspace-pages';
 
@@ -10,7 +10,20 @@ import { workspacePages } from './workspace-pages';
   styleUrl: './workspace-sidebar.css',
 })
 export class WorkspaceSidebar {
+  private readonly router = inject(Router);
+  private readonly setupPaths = new Set(['employees', 'role-permissions', 'tanks', 'dispensers-nozzles']);
   protected readonly sections = workspacePages.filter(({ path }) => path && path !== 'employees');
+  protected readonly setupOpen = signal(true);
   readonly hasProfile = input.required<boolean>();
   readonly profileOpen = input.required<boolean>();
+
+  constructor() {
+    effect(() => {
+      const url = this.router.lastSuccessfulNavigation()?.finalUrl;
+      const section = url?.root.children[PRIMARY_OUTLET]?.segments[1]?.path;
+      if (this.profileOpen() || (section && this.setupPaths.has(section))) {
+        this.setupOpen.set(true);
+      }
+    });
+  }
 }
