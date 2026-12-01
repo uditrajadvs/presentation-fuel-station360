@@ -7,6 +7,7 @@
     [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
     <svg aria-hidden="true"><use href="workspace-icons.svg#home" /></svg> Dashboard
   </a>
+  @if (!centralAdmin()) {
   <div class="setup-group">
     <button id="setup-nav-heading" type="button" aria-controls="setup-nav-links"
       [attr.aria-expanded]="setupOpen()" (click)="setupOpen.set(!setupOpen())">
@@ -38,11 +39,19 @@
       }
     </div>
   </div>
+  }
+  @if (allowOpeningBalances()) {
+    <a routerLink="/workspace/opening-balances" routerLinkActive="current" ariaCurrentWhenActive="page">
+      <svg aria-hidden="true"><use href="workspace-icons.svg#sales-collections" /></svg> Opening Balances
+    </a>
+  }
+  @if (!centralAdmin()) {
   @for (page of sections; track page.path) {
     <a [routerLink]="page.path ? ['/workspace', page.path] : ['/workspace']"
       routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }"
       ariaCurrentWhenActive="page">
       <svg aria-hidden="true"><use [attr.href]="'workspace-icons.svg#' + page.path" /></svg> {{ page.label }}
     </a>
+  }
   }
 </nav>

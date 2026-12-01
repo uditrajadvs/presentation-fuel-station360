@@ -1,4 +1,5 @@
-@let businessWorkspace = identity()?.userType === 'BUSINESS_USER';
+@let centralAdmin = identity()?.userType === 'CENTRAL_ADMIN';
+@let businessWorkspace = identity()?.userType === 'BUSINESS_USER' || centralAdmin;
 <main class="dashboard" [class.business-workspace]="businessWorkspace"
   [class.navigation-collapsed]="businessWorkspace && !navigationOpen()">
   <header class="dashboard-header">
@@ -55,13 +56,15 @@
       <app-workspace-sidebar
         id="workspace-sidebar"
         [hidden]="!navigationOpen()"
+        [centralAdmin]="centralAdmin"
+        [allowOpeningBalances]="centralAdmin || dealerProfile() !== null"
         [hasProfile]="dealerProfile() !== null"
         [profileOpen]="profileMode() !== null && !hasWorkspaceSection()"
       />
     }
     <div class="dashboard-grid">
       @if (identity(); as account) {
-        @if (account.userType === 'BUSINESS_USER') {
+        @if (account.userType === 'BUSINESS_USER' || (centralAdmin && openingBalanceRoute())) {
           <router-outlet [routerOutletData]="selectedBusiness()?.id ?? null" />
         }
         @if (!hasWorkspaceSection() && profileMode() && dealerProfile(); as profile) {
@@ -125,6 +128,9 @@
                   <p aria-live="polite">
                     Current workspace: {{ business.name }} ({{ business.code }})
                   </p>
+                  @if (centralAdmin) {
+                    <a routerLink="/workspace/opening-balances">Open Opening Balance Setup</a>
+                  }
                 } @else if (businesses().length === 0) {
                   <p>No petrol pumps are assigned to your account.</p>
                 }
