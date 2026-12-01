@@ -32,6 +32,10 @@ Open **Opening Balances** from the workspace sidebar. Choose an effective date a
 
 The wizard loads configured tanks and bank accounts, groups fuel totals by type, and keeps financial categories separate. **Save Draft** preserves partially entered figures. The submitted figures are read-only.
 
+## Bank accounts
+
+**Business Setup → Bank Accounts** lets pump owners add, edit, deactivate, and reactivate accounts. Enter and confirm the account number when adding an account. Edit can keep an existing number by leaving both number fields blank, and lists and details show only the masked ending. Active accounts appear in **Opening Balances → Cash & Bank Balances**. Changes to the active account list require a review of that step in a draft.
+
 ## Next development
 
-Dedicated OMC or supplier and bank account configuration remain separate setup milestones. A configured pump requires opening balance approval before operational activation.
+Dedicated OMC or supplier configuration remains a separate setup milestone. A configured pump requires opening balance approval before operational activation.

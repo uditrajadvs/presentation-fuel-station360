@@ -78,6 +78,9 @@
             </div>
           }
           @case (1) {
+            @if (bankAccountsChanged()) {
+              <p class="note">The list of active bank accounts changed. Review the balances before you continue.</p>
+            }
             <fieldset [disabled]="!editable() || busy()">
               <label class="field cash-card">Cash in hand (₹)
                 <input #cash type="number" min="0" step="0.01" [value]="data.cash?.inHand ?? ''"
@@ -90,7 +93,9 @@
                     <thead><tr><th scope="col">Bank account</th><th scope="col">Opening amount (₹)</th></tr></thead>
                     <tbody>
                       @for (bank of refs.banks; track bank.id) {
-                        <tr><th scope="row">{{ bank.name }} <small>{{ bank.code }}</small></th>
+                        <tr><th scope="row">{{ bank.name }}
+                          <small>{{ bank.lastFour ? '•••• ' + bank.lastFour : '' }}{{ bank.ifsc ? ' · ' + bank.ifsc : '' }}</small>
+                        </th>
                           <td><input #amount type="number" min="0" step="0.01" [attr.aria-label]="'Opening amount for ' + bank.name"
                             [value]="bankAmount(bank.id) ?? ''" (input)="setBank(bank.id, amount.value)" /></td></tr>
                       }
@@ -233,7 +238,10 @@
                 <dl>
                   <div><dt>Cash in hand</dt><dd>{{ (data.cash?.inHand | currency:'INR':'symbol':'1.2-2':'en-IN') ?? 'Not entered' }}</dd></div>
                   @for (bank of refs.banks; track bank.id) {
-                    <div><dt>{{ bank.name }}</dt><dd>{{ (bankAmount(bank.id) | currency:'INR':'symbol':'1.2-2':'en-IN') ?? 'Not entered' }}</dd></div>
+                    <div><dt>{{ bank.name }}{{ bank.lastFour ? ' · •••• ' + bank.lastFour : '' }}</dt>
+                      <dd>{{ (bankAmount(bank.id) | currency:'INR':'symbol':'1.2-2':'en-IN') ?? 'Not entered' }}</dd>
+                      @if (bank.accountHolderName || bank.ifsc) { <small>{{ bank.accountHolderName }}{{ bank.ifsc ? ' · ' + bank.ifsc : '' }}</small> }
+                    </div>
                   }
                   <div><dt>Total bank balances</dt><dd>{{ bankTotal() | currency:'INR':'symbol':'1.2-2':'en-IN' }}</dd></div>
                 </dl>

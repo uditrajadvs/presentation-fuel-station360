@@ -7,7 +7,7 @@ import { ApiClient, apiError } from '../../core/api-client';
 
 registerLocaleData(localeEnIn);
 
-interface Bank { id: number; name: string; code: string }
+interface Bank { id: number; name: string; code: string; lastFour?: string | null; accountHolderName?: string | null; ifsc?: string | null }
 interface Tank { id: number; code: string; fuelType: string; capacityLitres: number }
 interface References { businessName: string; supplier: string | null; banks: Bank[]; tanks: Tank[] }
 interface BankAmount { id: number; amount: number | null }
@@ -73,8 +73,12 @@ export class OpeningBalances {
   protected readonly returnReason = signal('');
   protected readonly view = computed(() => this.setup.hasValue() ? this.setup.value() : undefined);
   protected readonly editable = computed(() => this.view()?.status === 'DRAFT' && this.view()?.businessStatus !== 'ACTIVE');
+  protected readonly bankAccountsChanged = computed(() => {
+    const view = this.view();
+    return view?.status === 'DRAFT' && this.bankReferencesChanged(this.draft(), view.references.banks);
+  });
   protected readonly missingSteps = computed(() => this.stepTitles.slice(0, 4)
-    .filter((_, index) => !this.draft().completedSteps.includes(index + 1)));
+    .filter((_, index) => !this.draft().completedSteps.includes(index + 1) || (index === 0 && this.bankAccountsChanged())));
   protected readonly progress = computed(() => 4 - this.missingSteps().length + (this.view()?.status === 'APPROVED' ? 1 : 0));
   protected readonly bankTotal = computed(() => this.sum(
     (this.view()?.references.banks ?? []).map((bank) => this.bankAmount(bank.id)), 100,
@@ -111,6 +115,7 @@ export class OpeningBalances {
       if (this.view()?.status === 'APPROVED') return 'Completed';
       return this.view()?.status === 'SUBMITTED' || this.progress() === 4 ? 'In Progress' : 'Not Started';
     }
+    if (index === 1 && this.bankAccountsChanged()) return 'In Progress';
     if (draft.completedSteps.includes(index)) return 'Completed';
     const sections = [draft.cash, draft.stock, draft.supplier, draft.obligations];
     return sections[index - 1] === null ? 'Not Started' : 'In Progress';
@@ -210,12 +215,18 @@ export class OpeningBalances {
     })) } : null;
     const stock = draft.stock ? refs.tanks.map((tank) =>
       this.tankStock(tank.id) ?? { id: tank.id, litres: null, remarks: '' }) : null;
-    if (completed.has(1) && (cash?.banks.some((bank) => bank.amount === null)
+    if (completed.has(1) && (this.bankReferencesChanged(draft, refs.banks) || cash?.banks.some((bank) => bank.amount === null)
         || (!refs.banks.length && !cash?.cashOnlyConfirmed))) completed.delete(1);
     if (completed.has(2) && (!stock?.length || stock.some((tank) => tank.litres === null))) completed.delete(2);
     if (completeStep > 0 && completeStep < 5) completed.add(completeStep);
     return { ...draft, cash, stock, obligations: draft.obligations ?? (completeStep === 4 ? [] : null),
       completedSteps: [...completed] };
+  }
+
+  private bankReferencesChanged(draft: Draft, accounts: Bank[]): boolean {
+    if (!draft.completedSteps.includes(1)) return false;
+    const savedIds = new Set(draft.cash?.banks.map((bank) => bank.id));
+    return savedIds.size !== accounts.length || accounts.some((bank) => !savedIds.has(bank.id));
   }
 
   protected async transition(action: 'submit' | 'approve' | 'return'): Promise<void> {

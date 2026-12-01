@@ -11,7 +11,7 @@ import { workspacePages } from './workspace-pages';
 })
 export class WorkspaceSidebar {
   private readonly router = inject(Router);
-  private readonly setupPaths = new Set(['employees', 'role-permissions', 'tanks', 'dispensers-nozzles']);
+  private readonly setupPaths = new Set(['employees', 'role-permissions', 'tanks', 'dispensers-nozzles', 'bank-accounts']);
   protected readonly sections = workspacePages.filter(({ path }) => path && path !== 'employees');
   protected readonly setupOpen = signal(true);
   readonly hasProfile = input.required<boolean>();

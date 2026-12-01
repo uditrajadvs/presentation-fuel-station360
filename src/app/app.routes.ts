@@ -36,6 +36,10 @@ export const routes: Routes = [
       path: 'opening-balances',
       title: 'Opening Balance Setup | FuelStation360',
       loadComponent: () => import('./workspace/opening-balances/opening-balances').then((module) => module.OpeningBalances),
+    }, {
+      path: 'bank-accounts',
+      title: 'Bank Accounts | FuelStation360',
+      loadComponent: () => import('./workspace/bank-accounts/bank-accounts').then((module) => module.BankAccounts),
     }, ...workspacePages.filter(({ path }) => path !== '').map(({ path, label }) => ({
       path,
       title: `${label} | FuelStation360`,

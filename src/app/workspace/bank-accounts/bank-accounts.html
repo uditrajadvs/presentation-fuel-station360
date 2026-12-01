@@ -1,0 +1,141 @@
+<nav class="workspace-breadcrumb" aria-label="Breadcrumb">
+  <span>Business Setup</span><span aria-hidden="true">&rsaquo;</span><span aria-current="page">Bank Accounts</span>
+</nav>
+<header class="page-heading">
+  <div><h1>Bank Accounts</h1><p>Manage bank accounts linked to this petrol pump.</p></div>
+  @if (accounts.hasValue()) {
+    <button class="workspace-primary-action" type="button" [disabled]="editor() !== null || saving() || accounts.isLoading()"
+      (click)="open(null)">+ Add Bank Account</button>
+  }
+</header>
+
+@if (feedback()) { <p class="feedback" role="status">{{ feedback() }}</p> }
+@if (error() && !editor() && !pendingDeactivate()) { <p class="form-error" role="alert">{{ error() }}</p> }
+@if (businessId() === null) {
+  <p>Choose a pump on the <a routerLink="/workspace">dashboard</a>.</p>
+} @else if (accounts.error()) {
+  <p role="alert">Could not load bank accounts for this pump.</p>
+  <button type="button" class="secondary" (click)="accounts.reload()">Retry</button>
+} @else if (accounts.hasValue()) {
+  @let rows = accounts.value();
+  @let edit = editor();
+  @let viewed = details();
+  <dl class="account-counts">
+    <div><dt>Total accounts</dt><dd>{{ rows.length }}</dd></div>
+    <div><dt>Active</dt><dd>{{ activeCount() }}</dd></div>
+    <div><dt>Inactive</dt><dd>{{ rows.length - activeCount() }}</dd></div>
+  </dl>
+  <div class="account-layout" [class.editing]="edit !== null || viewed !== null">
+    <section class="account-card" aria-labelledby="account-list-heading">
+      <header><h2 id="account-list-heading">Account List</h2></header>
+      @for (account of rows; track account.id) {
+        <article class="account-row">
+          <span class="account-icon" aria-hidden="true"><svg><use href="workspace-icons.svg#sales-collections" /></svg></span>
+          <div class="account-summary">
+            <h3>{{ account.bankName }} · {{ accountType(account.accountType) }}
+              <span class="badge" [class.active]="account.status === 'ACTIVE'">{{ account.status === 'ACTIVE' ? 'Active' : 'Inactive' }}</span>
+            </h3>
+            @if (account.accountHolderName) { <p>Account holder: {{ account.accountHolderName }}</p> }
+            <strong>{{ masked(account) }}</strong>
+            <p>{{ account.ifsc ? 'IFSC: ' + account.ifsc : 'IFSC pending' }}{{ account.branchName ? ' · Branch: ' + account.branchName : '' }}</p>
+          </div>
+          <div class="row-actions">
+            @if (account.status === 'ACTIVE') {
+              <button type="button" class="secondary" [disabled]="!!edit || saving()" (click)="open(account)">Edit</button>
+              <button type="button" class="secondary danger" [disabled]="!!edit || saving()"
+                (click)="confirmDeactivate(account, deactivateDialog)">Deactivate</button>
+            } @else {
+              <button type="button" class="secondary" [disabled]="!!edit || saving()" (click)="viewAccount(account)">View details</button>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="empty">No bank accounts configured. Add an account to use it in Opening Balances.</p>
+      }
+    </section>
+
+    @if (edit) {
+      <section class="account-card editor" aria-labelledby="account-editor-heading">
+        <header><h2 id="account-editor-heading">{{ edit.account ? 'Edit Bank Account' : 'Add Bank Account' }}</h2></header>
+        <form #accountForm (submit)="save($event, accountForm)">
+          <p class="form-hint">Enter the bank details for this business.</p>
+          <fieldset [disabled]="saving()">
+            <label class="field">Bank Name
+              <input name="bankName" maxlength="150" required [value]="edit.account?.bankName ?? ''" placeholder="e.g. SBI" />
+            </label>
+            <label class="field">Account Holder Name
+              <input name="accountHolderName" maxlength="150" required [value]="edit.account?.accountHolderName ?? ''" />
+            </label>
+            @if (edit.account?.numberConfigured) {
+              <p class="form-hint">Current account: {{ masked(edit.account!) }}. Leave both number fields blank to keep it.</p>
+            }
+            <label class="field">Account Number
+              <input name="accountNumber" type="password" inputmode="numeric" autocomplete="new-password"
+                maxlength="34" pattern="[0-9]{6,34}" [required]="!edit.account?.numberConfigured" />
+            </label>
+            <label class="field">Confirm Account Number
+              <input name="confirmAccountNumber" type="password" inputmode="numeric" autocomplete="new-password"
+                maxlength="34" pattern="[0-9]{6,34}" [required]="!edit.account?.numberConfigured" />
+            </label>
+            <label class="field">IFSC Code
+              <input name="ifsc" maxlength="11" required pattern="[A-Za-z]{4}0[A-Za-z0-9]{6}"
+                [value]="edit.account?.ifsc ?? ''" />
+            </label>
+            <label class="field">Branch Name <span class="optional">(optional)</span>
+              <input name="branchName" maxlength="150" [value]="edit.account?.branchName ?? ''" />
+            </label>
+            <label class="field">Account Type
+              <select name="accountType" required>
+                <option value="">Select account type</option>
+                <option value="CURRENT" [selected]="edit.account?.accountType === 'CURRENT'">Current Account</option>
+                <option value="SAVINGS" [selected]="edit.account?.accountType === 'SAVINGS'">Savings Account</option>
+              </select>
+            </label>
+          </fieldset>
+          @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+          <footer>
+            <button type="button" class="secondary" [disabled]="saving()" (click)="editor.set(null)">Cancel</button>
+            <button type="submit" class="workspace-primary-action" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save Account' }}</button>
+          </footer>
+        </form>
+      </section>
+    } @else if (viewed) {
+      <section class="account-card editor" aria-labelledby="account-details-heading">
+        <header><h2 id="account-details-heading">Bank Account Details</h2></header>
+        <div class="detail-body">
+          <h3>{{ viewed.bankName }} · {{ accountType(viewed.accountType) }}</h3>
+          <dl>
+            <dt>Account holder</dt><dd>{{ viewed.accountHolderName || 'Pending' }}</dd>
+            <dt>Account number</dt><dd>{{ masked(viewed) }}</dd>
+            <dt>IFSC</dt><dd>{{ viewed.ifsc || 'Pending' }}</dd>
+            <dt>Branch</dt><dd>{{ viewed.branchName || 'Not entered' }}</dd>
+          </dl>
+          <footer>
+            <button type="button" class="secondary" [disabled]="saving()" (click)="details.set(null)">Close</button>
+            <button type="button" class="secondary" [disabled]="saving()" (click)="open(viewed)">Edit</button>
+            <button type="button" class="workspace-primary-action" [disabled]="saving()"
+              (click)="changeStatus(viewed, true)">Reactivate</button>
+          </footer>
+        </div>
+      </section>
+    }
+  </div>
+} @else {
+  <p role="status">Loading bank accounts&hellip;</p>
+}
+
+<dialog #deactivateDialog aria-labelledby="deactivate-title" (close)="pendingDeactivate.set(null)"
+  (cancel)="saving() && $event.preventDefault()">
+  @if (pendingDeactivate(); as account) {
+    <h2 id="deactivate-title">Deactivate bank account?</h2>
+    <p>Deactivate {{ account.bankName }} · {{ accountType(account.accountType) }}
+      {{ account.lastFour ? 'ending in ' + account.lastFour : '' }}?</p>
+    <p>This account will no longer be available for new opening balance entries. Existing records will remain available for historical reporting.</p>
+    @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+    <footer>
+      <button type="button" class="secondary" autofocus [disabled]="saving()" (click)="deactivateDialog.close()">Cancel</button>
+      <button type="button" class="workspace-primary-action deactivate" [disabled]="saving()"
+        (click)="changeStatus(account, false, deactivateDialog)">Deactivate</button>
+    </footer>
+  }
+</dialog>
