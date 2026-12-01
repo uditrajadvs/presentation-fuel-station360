@@ -10,7 +10,7 @@ export class ApiClient {
     return firstValueFrom(this.http.get<T>(`/api/v1/${path}`));
   }
 
-  async write<T>(method: 'POST' | 'PUT', path: string, body: unknown): Promise<T> {
+  async write<T>(method: 'POST' | 'PUT' | 'PATCH', path: string, body: unknown): Promise<T> {
     const { headerName, token } = await this.get<{ headerName: string; token: string }>('auth/csrf');
     return firstValueFrom(this.http.request<T>(method, `/api/v1/${path}`, {
       body,
