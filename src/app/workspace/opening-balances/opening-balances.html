@@ -1,0 +1,311 @@
+<nav class="workspace-breadcrumb" aria-label="Breadcrumb">
+  @if (step() > 0) {
+    <button type="button" class="overview-button" [disabled]="busy()" (click)="changeStep(0)">Opening Balances</button>
+    <span aria-hidden="true">&rsaquo;</span><span aria-current="page">{{ stepTitles[step() - 1] }}</span>
+  } @else {
+    <a routerLink="/workspace">Workspace</a><span aria-hidden="true">&rsaquo;</span><span aria-current="page">Opening Balances</span>
+  }
+</nav>
+
+<header class="page-heading">
+  <svg aria-hidden="true"><use href="workspace-icons.svg#reports" /></svg>
+  <div><h1>Opening Balance Setup</h1><p>Enter your actual balances before starting daily operations.</p></div>
+  @if (view(); as current) {
+    <span class="status" [class.completed]="current.status === 'APPROVED'">
+      {{ current.status === 'APPROVED' ? 'Approved' : current.status === 'SUBMITTED' ? 'Awaiting approval' : 'Pending Setup' }}
+    </span>
+  }
+</header>
+
+@if (businessId() === null) {
+  <p>Choose an assigned pump on the <a routerLink="/workspace">dashboard</a> to start.</p>
+} @else if (setup.error()) {
+  <p role="alert">Could not load opening balances for this pump.</p>
+  <button class="secondary" type="button" (click)="setup.reload()">Retry</button>
+} @else if (view(); as current) {
+  @let data = draft();
+  @let refs = current.references;
+  <section class="snapshot-header" aria-label="Opening balance progress">
+    <svg aria-hidden="true"><use href="workspace-icons.svg#setup" /></svg>
+    <div><span>Business</span><strong>{{ refs.businessName }}</strong></div>
+    <div><span>Effective date</span><strong>{{ (data.effectiveDate | date:'dd MMM yyyy':undefined:'en-IN') || 'Not selected' }}</strong></div>
+    <div class="progress">
+      <label for="opening-progress">{{ progress() }} of 5 steps completed</label>
+      <progress id="opening-progress" max="5" [value]="progress()"></progress>
+    </div>
+    @if (editable() && step() !== 0) {
+      <button class="secondary" type="button" [disabled]="busy()" (click)="changeStep(0)">Edit date</button>
+    }
+  </section>
+
+  <div class="wizard">
+    <nav class="steps" aria-label="Opening balance steps">
+      @for (title of stepTitles; track title; let i = $index) {
+        <button type="button" [class.selected]="step() === i + 1 || (step() === 0 && i === 0)"
+          [class.done]="stepStatus(i + 1) === 'Completed'" [attr.aria-current]="step() === i + 1 ? 'step' : null"
+          [disabled]="busy()" (click)="changeStep(i + 1)">
+          <span class="step-number">{{ i + 1 }}</span>
+          <span>{{ title }}<small [class.completed]="stepStatus(i + 1) === 'Completed'">{{ stepStatus(i + 1) }}</small></span>
+        </button>
+      }
+    </nav>
+
+    <section class="entry" aria-labelledby="opening-step-title">
+      <header><h2 id="opening-step-title">{{ step() ? stepTitles[step() - 1] : 'Opening Balance Overview' }}</h2></header>
+      <div class="entry-body">
+        @if (current.businessStatus === 'ACTIVE' && current.status === 'DRAFT') {
+          <p class="note">This pump is already active. Opening balance entry is closed.</p>
+        }
+
+        @switch (step()) {
+          @case (0) {
+            <p>Choose the date to which these starting balances apply, then complete the five steps.</p>
+            <label class="field">Effective date
+              <input #date type="date" [value]="data.effectiveDate ?? ''" [disabled]="!editable() || busy()"
+                (input)="setDate(date.value)" />
+            </label>
+            <div class="overview-cards">
+              <div class="summary-tile"><svg aria-hidden="true"><use href="workspace-icons.svg#sales-collections" /></svg>
+                <span>Cash in Hand</span><strong>{{ (data.cash?.inHand | currency:'INR':'symbol':'1.2-2':'en-IN') ?? 'Not entered' }}</strong></div>
+              <div class="summary-tile"><svg aria-hidden="true"><use href="workspace-icons.svg#setup" /></svg>
+                <span>Bank Balance</span><strong>{{ bankTotal() | currency:'INR':'symbol':'1.2-2':'en-IN' }}</strong></div>
+              <div class="summary-tile"><svg aria-hidden="true"><use href="workspace-icons.svg#operations" /></svg>
+                <span>Fuel Stock</span><strong>{{ refs.tanks.length }} {{ refs.tanks.length === 1 ? 'Tank' : 'Tanks' }}</strong></div>
+              <div class="summary-tile"><svg aria-hidden="true"><use href="workspace-icons.svg#inventory" /></svg>
+                <span>Supplier Advance</span><strong>{{ (data.supplier?.amount | currency:'INR':'symbol':'1.2-2':'en-IN') ?? 'Not entered' }}</strong></div>
+              <div class="summary-tile"><svg aria-hidden="true"><use href="workspace-icons.svg#reports" /></svg>
+                <span>Status</span><strong>{{ current.status === 'APPROVED' ? 'Approved' : current.status === 'SUBMITTED' ? 'Submitted' : 'Pending' }}</strong></div>
+            </div>
+          }
+          @case (1) {
+            <fieldset [disabled]="!editable() || busy()">
+              <label class="field cash-card">Cash in hand (₹)
+                <input #cash type="number" min="0" step="0.01" [value]="data.cash?.inHand ?? ''"
+                  (input)="setCash(cash.value)" />
+              </label>
+              @if (refs.banks.length) {
+                <h3 class="bank-heading">Bank Accounts</h3>
+                <div class="table-scroll">
+                  <table aria-label="Configured bank account opening balances">
+                    <thead><tr><th scope="col">Bank account</th><th scope="col">Opening amount (₹)</th></tr></thead>
+                    <tbody>
+                      @for (bank of refs.banks; track bank.id) {
+                        <tr><th scope="row">{{ bank.name }} <small>{{ bank.code }}</small></th>
+                          <td><input #amount type="number" min="0" step="0.01" [attr.aria-label]="'Opening amount for ' + bank.name"
+                            [value]="bankAmount(bank.id) ?? ''" (input)="setBank(bank.id, amount.value)" /></td></tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <p class="note">No bank accounts are configured for this pump.</p>
+                <label class="checkbox"><input #confirmed type="checkbox" [checked]="data.cash?.cashOnlyConfirmed ?? false"
+                  (change)="setCashOnly(confirmed.checked)" /> Confirm that this opening snapshot has no bank balances.</label>
+              }
+            </fieldset>
+            <div class="totals">
+              <div><span>Cash in hand</span><strong>{{ (data.cash?.inHand ?? 0) | currency:'INR':'symbol':'1.2-2':'en-IN' }}</strong></div>
+              <div><span>Total bank balances</span><strong>{{ bankTotal() | currency:'INR':'symbol':'1.2-2':'en-IN' }}</strong></div>
+            </div>
+          }
+          @case (2) {
+            @if (!refs.tanks.length) {
+              <p class="note">Configure at least one storage tank in Business Setup before completing this step.</p>
+            } @else {
+              <fieldset [disabled]="!editable() || busy()" class="fuel-cards" aria-label="Physical opening stock by tank">
+                    @for (tank of refs.tanks; track tank.id; let i = $index) {
+                      <div class="fuel-card" [attr.data-tank-tone]="i % 4">
+                        <div class="fuel-card-heading"><svg aria-hidden="true"><use href="workspace-icons.svg#inventory" /></svg>
+                          <strong>{{ tank.code }}</strong><span>{{ tank.fuelType }}</span></div>
+                        <label class="field">Opening Stock (Litres)
+                          <input #litres type="number" min="0" step="0.001" [max]="tank.capacityLitres"
+                          [attr.aria-label]="'Physical stock in litres for ' + tank.code" [value]="tankStock(tank.id)?.litres ?? ''"
+                          (input)="setStock(tank.id, 'litres', litres.value)" /></label>
+                        <label class="field">Remarks (Optional)
+                          <input #remarks maxlength="500" [attr.aria-label]="'Remarks for ' + tank.code"
+                            [value]="tankStock(tank.id)?.remarks ?? ''" (input)="setStock(tank.id, 'remarks', remarks.value)" /></label>
+                      </div>
+                    }
+              </fieldset>
+              <div class="totals">
+                <div class="emphasis"><span>Total Fuel Stock</span><strong>{{ stockTotal() | number:'1.0-3':'en-IN' }} L</strong></div>
+                @for (total of stockTotals(); track total.fuel) {
+                  <div><span>{{ total.fuel }}</span><strong>{{ total.litres | number:'1.0-3':'en-IN' }} L</strong></div>
+                }
+              </div>
+            }
+          }
+          @case (3) {
+            <p class="reference-card"><strong>Primary Supplier</strong> {{ refs.supplier || 'Configure the primary OMC in Business Profile.' }}</p>
+            <fieldset class="fields" [disabled]="!editable() || busy()">
+              <label class="field">Outstanding advance amount (₹)
+                <input #advance type="number" min="0" step="0.01" [value]="data.supplier?.amount ?? ''"
+                  (input)="setSupplier('amount', advance.value)" />
+              </label>
+              <label class="field">Payment reference (optional)
+                <input #reference maxlength="150" [value]="data.supplier?.reference ?? ''"
+                  (input)="setSupplier('reference', reference.value)" />
+              </label>
+              <label class="field">Remarks (optional)
+                <textarea #remarks rows="2" maxlength="500" [value]="data.supplier?.remarks ?? ''"
+                  (input)="setSupplier('remarks', remarks.value)"></textarea>
+              </label>
+            </fieldset>
+          }
+          @case (4) {
+            <p>Leave an amount blank if there is no balance in that category.</p>
+            @for (group of [{title: 'Liabilities', types: liabilityTypes}, {title: 'Receivables', types: receivableTypes}]; track group.title) {
+              <fieldset class="table-scroll obligation-group" [disabled]="!editable() || busy()">
+                <legend>{{ group.title }}</legend>
+                <table [attr.aria-label]="group.title">
+                  <thead><tr><th scope="col">Category</th><th scope="col">Amount (₹)</th><th scope="col">Remarks</th></tr></thead>
+                  <tbody>
+                    @for (type of group.types; track type.code) {
+                      <tr><th scope="row">{{ type.label }}</th>
+                        <td><input #amount type="number" min="0" step="0.01" [attr.aria-label]="type.label + ' amount'"
+                          [value]="obligation(type.code)?.amount ?? ''" (input)="setObligation(type.code, 'amount', amount.value)" /></td>
+                        <td><input #remarks maxlength="500" [attr.aria-label]="type.label + ' remarks'"
+                          [value]="obligation(type.code)?.remarks ?? ''" (input)="setObligation(type.code, 'remarks', remarks.value)" /></td></tr>
+                    }
+                  </tbody>
+                </table>
+              </fieldset>
+            }
+            <div class="totals">
+              <div><span>Total liabilities</span><strong>{{ liabilityTotal() | currency:'INR':'symbol':'1.2-2':'en-IN' }}</strong></div>
+              <div><span>Total receivables</span><strong>{{ receivableTotal() | currency:'INR':'symbol':'1.2-2':'en-IN' }}</strong></div>
+            </div>
+          }
+          @case (5) {
+            @if (!data.effectiveDate || missingSteps().length) {
+              <div class="note" role="status">
+                <strong>Incomplete setup</strong>
+                <ul>
+                  @if (!data.effectiveDate) { <li>Effective date</li> }
+                  @for (title of missingSteps(); track title) { <li>{{ title }}</li> }
+                </ul>
+              </div>
+            }
+            <div class="review-layout">
+              <section class="review-panel" aria-labelledby="opening-summary-heading">
+                <h3 id="opening-summary-heading">Summary of Opening Balances</h3>
+                <div class="review-stats">
+                  <div class="summary-tile"><svg aria-hidden="true"><use href="workspace-icons.svg#sales-collections" /></svg>
+                    <span>Cash in Hand</span><strong>{{ (data.cash?.inHand | currency:'INR':'symbol':'1.2-2':'en-IN') ?? 'Not entered' }}</strong></div>
+                  <div class="summary-tile"><svg aria-hidden="true"><use href="workspace-icons.svg#setup" /></svg>
+                    <span>Bank Balance</span><strong>{{ bankTotal() | currency:'INR':'symbol':'1.2-2':'en-IN' }}</strong></div>
+                  <div class="summary-tile"><svg aria-hidden="true"><use href="workspace-icons.svg#operations" /></svg>
+                    <span>Fuel Stock</span><strong>{{ stockTotal() | number:'1.0-3':'en-IN' }} L</strong></div>
+                  <div class="summary-tile"><svg aria-hidden="true"><use href="workspace-icons.svg#inventory" /></svg>
+                    <span>Supplier Advances</span><strong>{{ (data.supplier?.amount | currency:'INR':'symbol':'1.2-2':'en-IN') ?? 'Not entered' }}</strong></div>
+                  <div class="summary-tile"><svg aria-hidden="true"><use href="workspace-icons.svg#expenses" /></svg>
+                    <span>Liabilities</span><strong>{{ liabilityTotal() | currency:'INR':'symbol':'1.2-2':'en-IN' }}</strong></div>
+                  <div class="summary-tile"><svg aria-hidden="true"><use href="workspace-icons.svg#employees" /></svg>
+                    <span>Receivables</span><strong>{{ receivableTotal() | currency:'INR':'symbol':'1.2-2':'en-IN' }}</strong></div>
+                </div>
+              </section>
+              <section class="review-panel" aria-labelledby="opening-fuel-details">
+                <h3 id="opening-fuel-details">Fuel Stock Details</h3>
+                <div class="table-scroll">
+                  <table aria-labelledby="opening-fuel-details">
+                    <thead><tr><th scope="col">Tank</th><th scope="col">Fuel Type</th><th scope="col">Quantity</th></tr></thead>
+                    <tbody>
+                      @for (tank of refs.tanks; track tank.id) {
+                        @let stock = tankStock(tank.id);
+                        <tr><th scope="row">{{ tank.code }}</th><td>{{ tank.fuelType }}
+                          @if (stock?.remarks; as remarks) { <small>{{ remarks }}</small> }
+                        </td><td>
+                          @if (stock?.litres != null) { {{ stock?.litres | number:'1.0-3':'en-IN' }} L }
+                          @else { Not entered }
+                        </td></tr>
+                      } @empty {
+                        <tr><td colspan="3">No tanks configured.</td></tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+            <details class="financial-breakdown">
+              <summary>View financial breakdown</summary>
+              <div class="review-grid">
+              <section><h3>Cash &amp; Bank Balances</h3>
+                <dl>
+                  <div><dt>Cash in hand</dt><dd>{{ (data.cash?.inHand | currency:'INR':'symbol':'1.2-2':'en-IN') ?? 'Not entered' }}</dd></div>
+                  @for (bank of refs.banks; track bank.id) {
+                    <div><dt>{{ bank.name }}</dt><dd>{{ (bankAmount(bank.id) | currency:'INR':'symbol':'1.2-2':'en-IN') ?? 'Not entered' }}</dd></div>
+                  }
+                  <div><dt>Total bank balances</dt><dd>{{ bankTotal() | currency:'INR':'symbol':'1.2-2':'en-IN' }}</dd></div>
+                </dl>
+              </section>
+              <section><h3>Supplier Advances</h3>
+                <dl>
+                  <div><dt>{{ refs.supplier || 'Primary supplier' }}</dt><dd>{{ (data.supplier?.amount | currency:'INR':'symbol':'1.2-2':'en-IN') ?? 'Not entered' }}</dd></div>
+                  @if (data.supplier?.reference; as reference) { <div><dt>Payment reference</dt><dd>{{ reference }}</dd></div> }
+                  @if (data.supplier?.remarks; as remarks) { <div><dt>Remarks</dt><dd>{{ remarks }}</dd></div> }
+                </dl>
+              </section>
+              @for (group of [{title: 'Liabilities', types: liabilityTypes}, {title: 'Receivables', types: receivableTypes}]; track group.title) {
+                <section><h3>{{ group.title }}</h3>
+                  <dl>
+                    @for (type of group.types; track type.code) {
+                      <div><dt>{{ type.label }}</dt><dd>{{ (obligation(type.code)?.amount ?? 0) | currency:'INR':'symbol':'1.2-2':'en-IN' }}</dd>
+                        @if (obligation(type.code)?.remarks; as remarks) { <small>{{ remarks }}</small> }</div>
+                    }
+                  </dl>
+                </section>
+              }
+              </div>
+            </details>
+            @if (current.status === 'SUBMITTED') {
+              <p class="note">Awaiting business owner approval. The submitted figures are read-only.</p>
+              @if (returning() && current.canApprove) {
+                <label class="field">Reason for returning to draft
+                  <textarea #reason rows="3" maxlength="500" [value]="returnReason()" [disabled]="busy()"
+                    (input)="returnReason.set(reason.value)" required></textarea>
+                </label>
+                <p>The submitted figures will be kept in the audit history. Your current entries will reopen for editing.</p>
+              }
+            } @else if (current.status === 'APPROVED') {
+              <p class="success">Approved. The opening snapshot is locked and the business is active.</p>
+            } @else if (current.businessStatus !== 'CONFIGURED') {
+              <p class="note">Complete Business Profile setup before submitting.</p>
+            } @else if (data.effectiveDate && !missingSteps().length) {
+              <p class="success-banner">All sections completed</p>
+            }
+          }
+        }
+      </div>
+
+      <footer>
+        @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+        @if (notice()) { <p class="success" role="status">{{ notice() }}</p> }
+        @if (step() > 0) {
+          <button type="button" class="secondary" [disabled]="busy()" (click)="changeStep(step() - 1)">&larr; Back</button>
+        }
+        @if (editable() && step() < 5) {
+          <button type="button" class="secondary" [disabled]="busy()" (click)="save(false)">Save Draft</button>
+          <button type="button" class="workspace-primary-action" [disabled]="busy() || (step() === 0 && !data.effectiveDate)"
+            (click)="save(true)">{{ step() === 0 ? 'Start Setup' : 'Save & Continue' }} &rarr;</button>
+        } @else if (step() < 5) {
+          <button type="button" class="workspace-primary-action" [disabled]="busy()" (click)="changeStep(step() + 1)">Continue</button>
+        } @else if (editable()) {
+          <button type="button" class="workspace-primary-action"
+            [disabled]="busy() || !!missingSteps().length || !data.effectiveDate || current.businessStatus !== 'CONFIGURED'"
+            (click)="transition('submit')">Submit for Approval</button>
+        } @else if (current.status === 'SUBMITTED' && current.canApprove) {
+          @if (returning()) {
+            <button type="button" class="secondary" [disabled]="busy()" (click)="returning.set(false)">Cancel</button>
+            <button type="button" class="workspace-primary-action" [disabled]="busy() || !returnReason().trim()"
+              (click)="transition('return')">Confirm Return to Draft</button>
+          } @else {
+            <button type="button" class="secondary" [disabled]="busy()" (click)="returning.set(true)">Return to Draft</button>
+            <button type="button" class="workspace-primary-action" [disabled]="busy()" (click)="transition('approve')">Approve &amp; Activate</button>
+          }
+        }
+      </footer>
+    </section>
+  </div>
+} @else {
+  <p role="status">Loading opening balances&hellip;</p>
+}

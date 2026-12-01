@@ -32,6 +32,10 @@ export const routes: Routes = [
       path: 'role-permissions',
       title: 'Roles & Permissions | FuelStation360',
       loadComponent: () => import('./workspace/permissions/role-permissions').then((module) => module.RolePermissions),
+    }, {
+      path: 'opening-balances',
+      title: 'Opening Balance Setup | FuelStation360',
+      loadComponent: () => import('./workspace/opening-balances/opening-balances').then((module) => module.OpeningBalances),
     }, ...workspacePages.filter(({ path }) => path !== '').map(({ path, label }) => ({
       path,
       title: `${label} | FuelStation360`,

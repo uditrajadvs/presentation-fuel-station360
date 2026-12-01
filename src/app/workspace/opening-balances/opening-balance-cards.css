@@ -1,0 +1,37 @@
+.overview-cards, .fuel-cards, .review-stats { display: grid; gap: 0.5rem; margin: 0.65rem 0; }
+.overview-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+.summary-tile { display: grid; align-content: start; justify-items: center; gap: 0.2rem; padding: 0.55rem; border: 1px solid var(--line); border-radius: 0.45rem; background: #f5f9ff; text-align: center; }
+.summary-tile svg { width: 1.4rem; height: 1.4rem; margin-bottom: 0.2rem; color: #075ac7; }
+.summary-tile span { color: var(--muted); font-size: 0.8rem; }
+.summary-tile strong { font-size: 0.98rem; overflow-wrap: anywhere; }
+.cash-card, .reference-card { padding: 0.65rem; border: 1px solid var(--line); border-radius: 0.45rem; background: #f5f9ff; }
+.reference-card strong { display: block; margin-bottom: 0.2rem; }
+.bank-heading { margin-top: 0.65rem; }
+.fuel-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.fuel-card { display: grid; gap: 0.45rem; min-width: 0; padding: 0.6rem; border: 1px solid var(--line); border-radius: 0.45rem; background: #fbfdff; --tone: #075ac7; }
+.fuel-card[data-tank-tone='1'] { --tone: #087d42; }
+.fuel-card[data-tank-tone='2'] { --tone: #bd5200; }
+.fuel-card[data-tank-tone='3'] { --tone: #7843bc; }
+.fuel-card-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; border-bottom: 1px solid var(--line); padding-bottom: 0.35rem; }
+.fuel-card-heading svg { width: 1.4rem; height: 1.4rem; color: var(--tone); }
+.fuel-card-heading span { padding: 0.12rem 0.38rem; border-radius: 1rem; background: #e0f3e8; color: #176244; font-size: 0.74rem; }
+.totals .emphasis { background: #e5f1ff; color: #09386b; }
+.review-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0.65rem; align-items: start; }
+.review-panel { min-width: 0; border: 1px solid var(--line); border-radius: 0.45rem; }
+.review-panel > h3 { padding: 0.5rem 0.6rem; border-radius: 0.45rem 0.45rem 0 0; background: #e9f2fe; }
+.review-panel .table-scroll { margin: 0.35rem; }
+.review-panel td small { display: block; }
+.review-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 0.45rem; }
+.obligation-group { margin-block: 0.6rem; padding: 0.45rem; border: 1px solid var(--line); border-radius: 0.45rem; }
+.obligation-group legend { padding: 0 0.25rem; }
+.financial-breakdown { margin-block: 0.55rem; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 0.4rem; }
+.financial-breakdown summary { color: #075ab6; font-size: 0.85rem; font-weight: 650; cursor: pointer; }
+.success-banner { padding: 0.45rem 0.6rem; border-radius: 0.4rem; background: #def6e9; color: #146143; font-weight: 650; }
+@media (max-width: 49rem) { .review-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 30rem) { .review-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.totals, .review-grid { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); margin-top: 0.65rem; }
+.totals div, .review-grid section { padding: 0.55rem; border: 1px solid var(--line); border-radius: 0.35rem; background: #f7faff; min-width: 0; }
+.review-grid dl { margin: 0.35rem 0 0; font-size: 0.84rem; }
+.review-grid dl div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 0.35rem; padding: 0.24rem 0; overflow-wrap: anywhere; }
+.review-grid dd { margin: 0; font-weight: 600; }
+.review-grid small { grid-column: 1 / -1; }

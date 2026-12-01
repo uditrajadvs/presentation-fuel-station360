@@ -16,6 +16,8 @@ export class WorkspaceSidebar {
   protected readonly setupOpen = signal(true);
   readonly hasProfile = input.required<boolean>();
   readonly profileOpen = input.required<boolean>();
+  readonly centralAdmin = input(false);
+  readonly allowOpeningBalances = input(false);
 
   constructor() {
     effect(() => {

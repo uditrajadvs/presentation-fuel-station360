@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 
@@ -33,6 +33,10 @@ export class WorkspaceShell {
     filter((event) => event instanceof NavigationEnd),
     map(() => this.route.firstChild !== null),
   ), { initialValue: this.route.firstChild !== null });
+  protected readonly openingBalanceRoute = toSignal(this.router.events.pipe(
+    filter((event) => event instanceof NavigationEnd),
+    map(() => this.route.firstChild?.snapshot?.routeConfig?.path === 'opening-balances'),
+  ), { initialValue: this.route.firstChild?.snapshot?.routeConfig?.path === 'opening-balances' });
   protected readonly profileMode = toSignal(this.route.queryParamMap.pipe(
     map((params) => {
       const mode = params.get('profile');
@@ -50,6 +54,14 @@ export class WorkspaceShell {
 
   constructor() {
     void this.restoreSession();
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      takeUntilDestroyed(),
+    ).subscribe(() => {
+      if (!this.route.firstChild && this.dealerProfile()) {
+        void this.loadDealerProfile().catch(() => this.sessionError.set('Could not refresh the pump profile.'));
+      }
+    });
   }
 
   private async restoreSession(): Promise<void> {
@@ -62,7 +74,8 @@ export class WorkspaceShell {
       this.businesses.set(businesses);
       this.selectedBusiness.set(businesses.length === 1 ? businesses[0] : null);
       this.identity.set(account);
-      if (this.hasWorkspaceSection() && account.userType !== 'BUSINESS_USER') {
+      if (this.hasWorkspaceSection() && account.userType !== 'BUSINESS_USER'
+          && !(account.userType === 'CENTRAL_ADMIN' && this.openingBalanceRoute())) {
         await this.router.navigate(['/workspace'], { replaceUrl: true });
       }
     } catch (error) {

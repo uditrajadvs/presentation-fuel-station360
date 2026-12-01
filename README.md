@@ -26,6 +26,12 @@ Open **Business Setup → Tanks** (`/workspace/tanks`) for the combined dashboar
 
 Add or edit equipment in the same page. A nozzle can be saved with its dispenser unassigned. The source dropdown filters active tanks by fuel type and clears the selection when fuel changes. The nozzle status reflects whether its source tank is active. The compact layout keeps the nozzle table near the top on narrow screens.
 
+## Opening balance setup
+
+Open **Opening Balances** from the workspace sidebar. Choose an effective date and complete Cash & Bank Balances, Opening Fuel Stock, Supplier Advances, and Liabilities & Receivables. Review the totals and submit the snapshot for approval. A business owner can approve the completed snapshot and activate the pump. Central administrators can prepare and submit snapshots for their assigned pumps.
+
+The wizard loads configured tanks and bank accounts, groups fuel totals by type, and keeps financial categories separate. **Save Draft** preserves partially entered figures. The submitted figures are read-only.
+
 ## Next development
 
-OMC and bank setup, then opening balance entry and approval, are the remaining setup milestones. A saved pump profile is configured and requires opening balance approval before operational activation.
+Dedicated OMC or supplier and bank account configuration remain separate setup milestones. A configured pump requires opening balance approval before operational activation.
