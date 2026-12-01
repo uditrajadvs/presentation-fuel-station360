@@ -141,7 +141,7 @@
             }
           }
           @case (3) {
-            <p class="reference-card"><strong>Primary Supplier</strong> {{ refs.supplier || 'Configure the primary OMC in Business Profile.' }}</p>
+            <p class="reference-card"><strong>Primary Supplier</strong> {{ refs.supplier || 'Ask the owner to set the primary supplier under Business Setup → OMC / Supplier.' }}</p>
             <fieldset class="fields" [disabled]="!editable() || busy()">
               <label class="field">Outstanding advance amount (₹)
                 <input #advance type="number" min="0" step="0.01" [value]="data.supplier?.amount ?? ''"

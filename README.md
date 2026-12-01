@@ -36,6 +36,10 @@ The wizard loads configured tanks and bank accounts, groups fuel totals by type,
 
 **Business Setup → Bank Accounts** lets pump owners add, edit, deactivate, and reactivate accounts. Enter and confirm the account number when adding an account. Edit can keep an existing number by leaving both number fields blank, and lists and details show only the masked ending. Active accounts appear in **Opening Balances → Cash & Bank Balances**. Changes to the active account list require a review of that step in a draft.
 
+## OMC / Supplier
+
+Open **Business Setup → OMC / Supplier** to manage the primary OMC and optional suppliers. The side panel supports contact details, GSTIN, address, and active status. Other suppliers also have a category and can be deactivated or reactivated. Supplier Advances uses the active primary OMC. Submitted and approved balances keep the supplier name recorded when submitted.
+
 ## Next development
 
-Dedicated OMC or supplier configuration remains a separate setup milestone. A configured pump requires opening balance approval before operational activation.
+The roadmap puts Expense Entry next. A configured pump requires opening balance approval before operational activation.
